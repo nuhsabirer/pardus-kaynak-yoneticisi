@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+*.deb
+.venv/
+venv/
+.vscode/
+.idea/
+
+# Deney çıktıları (ham ölçümler büyük olabilir; özet tablolar docs/results/ altına konur)
+scripts/experiments/out/

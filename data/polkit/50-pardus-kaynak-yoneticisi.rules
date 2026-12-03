@@ -1,0 +1,25 @@
+// Pardus Kaynak Yöneticisi — polkit kuralı
+//
+// systemd, sistem birimlerinde SetUnitProperties çağrısını kendi
+// "org.freedesktop.systemd1.manage-units" eylemiyle denetler ve kurallara
+// "unit" ile "verb" ayrıntılarını geçirir. Bu kural YALNIZCA çalışma anında
+// özellik değiştirmeye (verb == "set-property") izin verir; birim başlatma,
+// durdurma, yeniden başlatma gibi diğer manage-units işlemlerine dokunmaz.
+//
+// Kimler: yerel ve etkin oturumdaki "kaynakyoneticisi" grubu üyeleri
+// (ör. BT yöneticisinin bu gruba eklediği öğretmen hesabı) parola sormadan.
+// Diğer herkes için systemd'nin varsayılan davranışı geçerlidir
+// (yönetici parolası istenir; standart kullanıcı yönetici parolasını bilmiyorsa reddedilir).
+//
+// Neden kendi .policy eylem dosyamız yok? systemd'nin denetlediği eylem kimliğini
+// değiştiremeyiz; kendi eylemimiz ancak ayrı bir yetkili yardımcı süreç yazsaydık
+// anlamlı olurdu. Asgari üründe böyle bir yardımcıya gerek yoktur.
+
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("verb") == "set-property" &&
+        subject.isInGroup("kaynakyoneticisi") &&
+        subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

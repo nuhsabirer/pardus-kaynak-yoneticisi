@@ -1,0 +1,5 @@
+# Tüm metin dosyaları depoda ve çalışma kopyasında LF kalsın:
+# Windows'ta düzenlenip Pardus'a kopyalanan .sh/.rules dosyaları CRLF ile bozulmasın.
+* text=auto eol=lf
+*.png binary
+*.pdf binary

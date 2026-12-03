@@ -1,0 +1,16 @@
+[project]
+name = "pardus-kaynak-yoneticisi"
+version = "0.1.0"
+description = "cgroup v2 ve systemd tabanlı, grafik arayüzlü uygulama ve servis kaynak sınırlandırma aracı"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+# Sistem paketleri (pip ile değil apt ile kurulur):
+#   python3-gi gir1.2-gtk-3.0 python3-psutil policykit-1 (polkitd)
+# Yalnızca test: python3-pytest stress-ng
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests/unit"]
+markers = [
+    "integration: Pardus/systemd üzerinde çalışan testler (tests/integration)",
+]
