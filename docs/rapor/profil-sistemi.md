@@ -3,9 +3,7 @@
 > Ortak rapora aktarılacak bölüm taslağıdır. Test adları `tests/unit/test_profiles.py`,
 > `tests/unit/test_profile_cli.py` ve `tests/integration/test_profiles_systemd.py` dosyalarından
 > alınmıştır. Test ortamı: VirtualBox sanal makinesi, Pardus 25.2 GNOME, çekirdek 6.12.118,
-> systemd 257, Python 3.13, 1 vCPU, 2 GB RAM. **Yeniden başlatma dâhil kalıcılık testi henüz
-> çalıştırılmadı**; `scripts/profile_reboot_test.py` çıktısı (`docs/results/profile_reboot.txt`)
-> alındıktan sonra §6'daki tabloya eklenecektir.
+> systemd 257, Python 3.13, 1 vCPU, 2 GB RAM. Ham çıktılar `docs/results/profile_reboot.txt`.
 
 ## 1. Görev
 
@@ -150,7 +148,7 @@ Bütün engelleyici çağrılar `run_async` ile iş parçacığında yapılır; 
 | Gerçek systemd | Kullanıcı kapsamına profil uygulama, `cpu.max`/`memory.max` ve `systemctl show` ile doğrulama; uygulama adıyla eşleme; yeni motorla geri alma; sonlanmış birim | Pardus 25.2: 5/5 test, art arda 5 çalıştırmada hepsi geçti |
 | Arayüz | `scripts/profile_ui_smoke.py`: profil listesi, uygulama, tek tıkla geri al, düzenleme ve kural pencereleri, `cpu.max` ile doğrulama | Pardus 25.2 (xvfb): 18/18 denetim geçti, ekran görüntüleri `docs/screenshots/20…25` |
 | Yetkisiz işlem | SSH oturumundan sistem servisine profil uygulama (polkit ajanı yok, kullanıcı grupta değil) | Sistem servisleri birim birim reddedildi, kullanıcı birimi yine uygulandı, hata arayüzde gösterildi (görüntü 21) |
-| Yeniden başlatma dâhil | `scripts/profile_reboot_test.py hazirla` → yeniden başlat → `dogrula` (cron.service) | **Henüz çalıştırılmadı** |
+| Yeniden başlatma dâhil | `scripts/profile_reboot_test.py hazirla` → yeniden başlat → `dogrula`; sistem servisi cron.service, `kaynakyoneticisi` grubundaki kullanıcının masaüstü oturumundan | Pardus 25.2: 13/13 denetim geçti. Polkit parola sormadı; profil dosyası korundu; etkin profil kaydı yeni önyükleme kimliğiyle geçersiz sayıldı; sınırlar kendiliğinden kalktı; yeniden uygulama ve geri almadan sonra `systemctl show` değerleri özgün değerlere eşit (`infinity`) |
 
 Birim testleri: `tests/unit/test_profiles.py` (65 durum) ve `tests/unit/test_profile_cli.py` (7 durum);
 Pardus 25.2 üzerinde projenin bütün birim testleriyle birlikte 145/145 geçti.

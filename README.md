@@ -184,7 +184,7 @@ Kaynaktan kurulumda `pardus-kaynak-yoneticisi` yerine `python3 -m kaynak_yonetic
 
 | Belirti | Neden / çözüm |
 |---|---|
-| Sistem servisi için her seferinde parola soruluyor | Kullanıcı `kaynakyoneticisi` grubunda değil ya da gruba eklendikten sonra oturum yeniden açılmadı. |
+| Sistem servisi için her seferinde parola soruluyor | Kullanıcı `kaynakyoneticisi` grubunda değil ya da gruba eklendikten sonra oturum yeniden açılmadı. `id` çıktısında grup görünmüyorsa bilgisayarı yeniden başlatın: aynı kullanıcının başka bir oturumu (ör. SSH) açıkken oturumu kapatıp açmak, masaüstünü başlatan `user@UID.service`'i yeniden başlatmaz ve yeni grup etkinleşmez. Kural yalnızca makinenin başındaki etkin oturuma parolasız izin verir; SSH'tan parola istenir. |
 | "cpu denetleyicisi kullanıcı oturumuna delege edilmemiş" | Paketi kurun ya da `sudo scripts/install-system-config.sh` çalıştırıp oturumu yeniden açın. |
 | Profil "eşleşen birim yok" diyor | Kuraldaki uygulama/servis şu an çalışmıyor ya da adı farklı: `profil onizle` ile ve `cli list --user` ile gerçek birim adlarına bakın. |
 | Uygulanan profil yeniden başlatmadan sonra kayboldu | Beklenen davranış: sınırlar çalışma anında uygulanır. Profili yeniden uygulayın. |
