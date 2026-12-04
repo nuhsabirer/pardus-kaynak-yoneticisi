@@ -32,6 +32,9 @@ class DevWindow(Gtk.ApplicationWindow):
         launch_btn.get_style_context().add_class("suggested-action")
         launch_btn.connect("clicked", lambda *_a: LaunchDialog(self, on_launched=self._launched))
         header.pack_start(launch_btn)
+        profiles_btn = Gtk.Button(label="Profiller")  # FY: ProfilePanel ana pencereye gömülene kadar
+        profiles_btn.connect("clicked", lambda *_a: self._open_profiles())
+        header.pack_start(profiles_btn)
         refresh_btn = Gtk.Button.new_from_icon_name("view-refresh-symbolic", Gtk.IconSize.BUTTON)
         refresh_btn.set_tooltip_text("Yenile")
         refresh_btn.connect("clicked", lambda *_a: self.refresh())
@@ -118,6 +121,12 @@ class DevWindow(Gtk.ApplicationWindow):
         self.set_btn.set_sensitive(self._selected() is not None)
 
     # -------------------------------------------------------------- eylemler
+
+    def _open_profiles(self) -> None:
+        from kaynak_yoneticisi.ui.profile_panel import ProfileWindow
+
+        win = ProfileWindow(self)
+        win.connect("destroy", lambda *_a: self.refresh())
 
     def _set_limit(self) -> None:
         unit = self._selected()
