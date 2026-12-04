@@ -3,7 +3,17 @@
 cgroup v2 ve systemd tabanlı, grafik arayüzlü uygulama ve servis kaynak sınırlandırma aracı.
 BİL 461 İşletim Sistemleri dönem projesi.
 
-> **Durum:** geliştirme sürüyor (teslim: 7 Aralık 2026). Bu dosya teslimde tamamlanacaktır.
+Uygulamalara ve systemd servislerine **CPU** ve **bellek** sınırı koyar:
+
+- **Programı sınırlı başlat:** seçilen program baştan sınırlı, kendi systemd scope'unda açılır.
+- **Sınır ayarla:** çalışan bir servise ya da uygulamaya çalışma anında sınır koyar.
+- **Profiller:** "Ders Modu", "Düşük RAM Modu" gibi adlandırılmış kural kümelerini tek tıkla
+  uygular ve **tek tıkla geri alır**. Profiller kaydedilir, bir sonraki derste yeniden uygulanır.
+
+Bütün sınırlar *çalışma anında* uygulanır: "Geri al" ile ya da bilgisayar yeniden başlatıldığında
+kalkar. Sistemi kalıcı olarak değiştiren bir ayar yapılmaz.
+
+> **Durum:** geliştirme sürüyor (teslim: 7 Aralık 2026).
 
 ## Grup
 
@@ -15,21 +25,51 @@ BİL 461 İşletim Sistemleri dönem projesi.
 
 ## Gereksinimler
 
-- **Hedef:** Pardus 25 (Debian 13 tabanlı), GNOME masaüstü. cgroup v2 (Pardus 25'te varsayılan).
-- **Paketler:**
+- **Hedef:** Pardus 25 (Debian 13 tabanlı), GNOME ya da Xfce masaüstü. cgroup v2 gerekir
+  (Pardus 25'te varsayılan). Pardus 23'te temel işlevler desteklenir.
+- **Paketler** (.deb kurulumunda kendiliğinden gelir):
   ```sh
   sudo apt install python3 python3-gi gir1.2-gtk-3.0 python3-psutil polkitd
   # yalnızca testler için:
   sudo apt install python3-pytest stress-ng
   ```
 
-## Kurulum (kaynaktan)
+## Kurulum
+
+### A) .deb paketiyle (önerilen)
 
 ```sh
-git clone <depo-adresi> pardus-kaynak-yoneticisi
+sudo apt install ./pardus-kaynak-yoneticisi_0.1.0_all.deb
+sudo usermod -aG kaynakyoneticisi "$USER"
+# ÖNEMLİ: ardından oturumu kapatıp açın (ya da yeniden başlatın).
+```
+
+Paket şunları yapar:
+
+- programı `/usr/lib/python3/dist-packages/kaynak_yoneticisi/` altına, başlatıcıyı
+  `/usr/bin/pardus-kaynak-yoneticisi` olarak kurar; uygulama menüsüne **Kaynak Yöneticisi** girdisini ekler,
+- hazır profilleri `/usr/share/pardus-kaynak-yoneticisi/profiles/` altına koyar,
+- polkit kuralını `/usr/share/polkit-1/rules.d/` altına kurar ve `kaynakyoneticisi` grubunu oluşturur,
+- `cpu` denetleyicisi kullanıcı oturumuna delege edilmiyorsa (eski systemd sürümleri) `user@.service`
+  için delegasyon ayarını yazar. Pardus 25'te buna gerek yoktur ve dokunulmaz.
+
+Paketi kaynaktan oluşturmak için (yalnızca `dpkg-deb` gerekir, root gerekmez):
+
+```sh
+packaging/build-deb.sh        # → dist/pardus-kaynak-yoneticisi_<sürüm>_all.deb
+```
+
+Kaldırma: `sudo apt remove pardus-kaynak-yoneticisi` (delegasyon ayarını da silmek için `purge`).
+Kullanıcıların `~/.config/pardus-kaynak-yoneticisi/` altındaki profilleri silinmez.
+
+### B) Kaynaktan
+
+```sh
+git clone https://github.com/nuhsabirer/pardus-kaynak-yoneticisi.git
 cd pardus-kaynak-yoneticisi
 sudo scripts/install-system-config.sh --add-user "$USER"
 # ÖNEMLİ: ardından oturumu kapatıp açın (ya da yeniden başlatın).
+python3 -m kaynak_yoneticisi
 ```
 
 **Neden oturumu yeniden açmak gerekiyor?** polkit, D-Bus üzerinden gelen bir isteğin
@@ -39,24 +79,115 @@ oturum yeniden açılana kadar devreye girmez ve sistem servisleri için yöneti
 Pardus 25'te `cpu` ve `memory` denetleyicileri kullanıcı oturumuna zaten delege edilmiştir;
 betik bunu görür ve delegasyon ayarına dokunmaz.
 
-## Çalıştırma
+## Kullanım
+
+Uygulama menüsünden **Kaynak Yöneticisi**'ni açın (ya da `pardus-kaynak-yoneticisi`,
+kaynaktan kurulumda `python3 -m kaynak_yoneticisi`).
+
+### Profil uygulama ve geri alma
+
+1. **Profiller** ekranında soldan bir profil seçin. Sağda kuralları görünür.
+2. **Uygula**'ya basın. Profilin şu an hangi birimlere hangi sınırı koyacağı listelenir; onaylayın.
+   Sistem servisleri için yönetici parolası istenebilir (`kaynakyoneticisi` grubundaysanız istenmez).
+3. Üstteki şeritte etkin profil görünür. **Geri al** düğmesi tek tıkla bütün birimleri profil
+   uygulanmadan önceki değerlerine döndürür.
+
+Aynı anda tek profil etkindir; başka bir profil uygulandığında önceki kendiliğinden geri alınır.
+Program kapatılıp açılsa da geri alma bilgisi korunur. Bilgisayar yeniden başlatıldığında sınırlar
+zaten kalktığı için etkin profil kaydı da silinir (Geçmiş bölümünde "yeniden başlatmada kalktı" yazar).
+
+### Hazır profiller
+
+| Profil | Ne yapar |
+|---|---|
+| **Ders Modu** | Paket güncelleme servislerini (`apt-daily*`, `unattended-upgrades`, `packagekit`, `fwupd`, `man-db`, `plocate-updatedb`) %30 CPU ve 512 MiB yumuşak bellek sınırıyla, dosya dizinleyicilerini (`tracker-*`, `localsearch*`) %20 CPU ve 256 MiB ile sınırlar. Ders sırasında kendiliğinden başlayan güncelleme de sınırlanır. |
+| **Düşük RAM Modu** | Tarayıcılara (Firefox, Chromium/Chrome) 1 GiB yumuşak bellek sınırı koyar; dizinleyicilerin ve güncelleme servislerinin belleğini kısar. |
+
+Paket yöneticisi servislerinde bilerek yalnızca **yumuşak** sınır (`MemoryHigh`) kullanılır:
+kesin sınır (`MemoryMax`) aşılırsa çekirdek süreci OOM ile öldürür, bu da yarıda kalmış bir
+`dpkg` işlemi ve bozuk paketler demektir. Yumuşak sınırda süreç öldürülmez, yalnızca yavaşlatılır.
+
+### Kendi profilinizi oluşturma
+
+**Profiller** ekranında **+** (yeni) ya da bir profili seçip **Çoğalt** / **Düzenle**:
+
+- **Ad** ve isteğe bağlı **açıklama** girin.
+- **Kural ekle** ile her kural için:
+  - **Hedef:** *Sistem servisleri* ya da *Uygulamalar ve kullanıcı servisleri*.
+  - **Birim adları:** `apt-daily-upgrade.service`, `tracker-*.service` gibi. `*` ve `?` kullanılabilir.
+    Tam adı yazılan servis o an çalışmıyorsa bile sınırlanır; başladığında sınır geçerli olur.
+  - **Uygulama adları:** `firefox*`, `libreoffice*` gibi; masaüstünden açılan uygulamalarla
+    adlarına göre eşlenir (büyük/küçük harf fark etmez).
+  - **Sınırlar:** CPU yüzdesi (100 = bir çekirdeğin tamamı) ve bellek üst sınırı. İşaretlenmeyen
+    sınıra dokunulmaz.
+- Bir birim birden çok kurala uyuyorsa **üstteki kural** geçerlidir (oklarla sıralanır).
+
+Hazır bir profili düzenlediğinizde kendi kopyanız kaydedilir; kopyayı silerseniz hazır profil
+özgün hâline döner. Güvenlik için `*` gibi geniş desenler masaüstü oturumunun kendisine
+(`session-*.scope`), `systemd-*`, `dbus`, `gdm` gibi temel birimlere ve "Programı sınırlı başlat" ile
+açılmış programlara **dokunmaz**; bunlara ancak tam adları yazılarak sınır konabilir.
+
+### Profilleri başka makinelere dağıtma (BT yöneticileri için)
 
 ```sh
-python3 -m kaynak_yoneticisi            # grafik arayüz
-python3 -m kaynak_yoneticisi cli status # cgroup/delegasyon durumu
+pardus-kaynak-yoneticisi profil disa-aktar "Sınav Modu" sinav.json
+# hedef makinede, her kullanıcı için:
+pardus-kaynak-yoneticisi profil ice-aktar sinav.json
 ```
 
-### Komut satırı örnekleri
+Bütün kullanıcılara hazır profil olarak sunmak için JSON dosyasını
+`/usr/share/pardus-kaynak-yoneticisi/profiles/` altına kopyalamak yeterlidir.
+
+### Profil dosyası biçimi
+
+Kullanıcı profilleri `~/.config/pardus-kaynak-yoneticisi/profiller.json`, etkin profilin geri alma
+bilgisi `~/.config/pardus-kaynak-yoneticisi/etkin-profil.json` dosyasındadır. Tek profil:
+
+```json
+{
+  "name": "Sınav Modu",
+  "description": "Sınav sırasında tarayıcı dışındaki her şeyi kıs",
+  "rules": [
+    {"bus": "system", "units": ["apt-daily*.service", "packagekit.service"],
+     "limits": {"cpu_percent": 20, "memory_high": 241591910, "memory_max": 268435456, "memory_swap_max": 0}},
+    {"bus": "user", "apps": ["libreoffice*"], "limits": {"cpu_percent": 50}}
+  ]
+}
+```
+
+Bellek değerleri bayttır, `"infinity"` sınırı kaldırır. Bozuk bir dosya açılışta `.bozuk-<tarih>`
+uzantısıyla yedeklenir ve hazır profillerle devam edilir.
+
+### Komut satırı
 
 ```sh
-# Programı en fazla %30 CPU (tek çekirdeğin %30'u) ve 512 MiB bellekle başlat
-python3 -m kaynak_yoneticisi cli run --cpu 30 --mem 512M -- stress-ng --cpu 2
+# Sınırlar (NYS)
+pardus-kaynak-yoneticisi cli status                       # cgroup/delegasyon durumu
+pardus-kaynak-yoneticisi cli run --cpu 30 --mem 512M -- stress-ng --cpu 2
+pardus-kaynak-yoneticisi cli set apt-daily-upgrade.service --cpu 30 --mem 512M
+pardus-kaynak-yoneticisi cli show apt-daily-upgrade.service
+pardus-kaynak-yoneticisi cli reset apt-daily-upgrade.service
 
-# Çalışan bir sistem servisine çalışma anında sınır koy (polkit yetkisi istenir)
-python3 -m kaynak_yoneticisi cli set apt-daily-upgrade.service --cpu 30 --mem 512M
-python3 -m kaynak_yoneticisi cli show apt-daily-upgrade.service
-python3 -m kaynak_yoneticisi cli reset apt-daily-upgrade.service
+# Profiller (FY)
+pardus-kaynak-yoneticisi profil liste
+pardus-kaynak-yoneticisi profil goster "Ders Modu"
+pardus-kaynak-yoneticisi profil onizle "Ders Modu"        # neye uygulanacağını göster, değiştirme
+pardus-kaynak-yoneticisi profil uygula "Ders Modu"
+pardus-kaynak-yoneticisi profil durum
+pardus-kaynak-yoneticisi profil geri-al
+pardus-kaynak-yoneticisi profil gecmis
 ```
+
+Kaynaktan kurulumda `pardus-kaynak-yoneticisi` yerine `python3 -m kaynak_yoneticisi` yazın.
+
+## Sorun giderme
+
+| Belirti | Neden / çözüm |
+|---|---|
+| Sistem servisi için her seferinde parola soruluyor | Kullanıcı `kaynakyoneticisi` grubunda değil ya da gruba eklendikten sonra oturum yeniden açılmadı. |
+| "cpu denetleyicisi kullanıcı oturumuna delege edilmemiş" | Paketi kurun ya da `sudo scripts/install-system-config.sh` çalıştırıp oturumu yeniden açın. |
+| Profil "eşleşen birim yok" diyor | Kuraldaki uygulama/servis şu an çalışmıyor ya da adı farklı: `profil onizle` ile ve `cli list --user` ile gerçek birim adlarına bakın. |
+| Uygulanan profil yeniden başlatmadan sonra kayboldu | Beklenen davranış: sınırlar çalışma anında uygulanır. Profili yeniden uygulayın. |
 
 ## Testler
 
@@ -65,11 +196,26 @@ python3 -m pytest                    # birim testleri (systemd gerektirmez)
 python3 -m pytest tests/integration  # Pardus üzerinde, gerçek systemd ile (stress-ng gerekir)
 python3 scripts/cpu_accuracy.py      # CPU sınırı doğruluk deneyi → docs/results/cpu_accuracy.csv
 xvfb-run -a python3 scripts/ui_smoke.py docs/screenshots   # arayüz duman testi + ekran görüntüleri
+
+# Kalıcılık ve geri alma, yeniden başlatma dâhil → docs/results/profile_reboot.txt
+python3 scripts/profile_reboot_test.py hazirla
+sudo reboot
+python3 scripts/profile_reboot_test.py dogrula
 ```
 
 ## Proje yapısı
 
 Modüller arası sözleşme ve dosya sahiplikleri: [docs/API.md](docs/API.md).
+
+| Yol | İçerik |
+|---|---|
+| `kaynak_yoneticisi/` | Python paketi: sınır modeli, systemd arka ucu, profil motoru, arayüz |
+| `data/profiles/` | Hazır profiller (JSON) |
+| `data/polkit/` | polkit kuralı |
+| `packaging/` | .deb paketi: `build-deb.sh`, denetim betikleri, `.desktop` |
+| `scripts/` | Kurulum betiği, deneyler, duman ve kalıcılık testleri |
+| `tests/unit`, `tests/integration` | Birim ve Pardus üzerinde entegrasyon testleri |
+| `docs/` | API sözleşmesi, rapor bölümleri, ölçüm sonuçları, ekran görüntüleri |
 
 ## Lisans
 
