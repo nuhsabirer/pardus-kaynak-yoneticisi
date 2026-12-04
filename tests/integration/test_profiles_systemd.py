@@ -53,6 +53,21 @@ def _show(unit: UnitRef, prop: str) -> str:
     return out.stdout.strip()
 
 
+def _file(path: str) -> str | None:
+    try:
+        return read(path)
+    except FileNotFoundError:
+        return None
+
+
+def settles(path: str, expected, timeout: float = 2.0) -> bool:
+    """systemd, D-Bus yanıtını verdikten sonra cgroup'u ~10–20 ms içinde günceller (Pardus 25.2'de
+    ölçüldü). Çekirdek dosyası bu yüzden hemen değil, kısa bir beklemeyle denetlenir.
+    expected: beklenen metin ya da dosya içeriğini (yoksa None) alan bir koşul."""
+    cond = expected if callable(expected) else (lambda v: v == expected)
+    return wait_until(lambda: cond(_file(path)), timeout=timeout, step=0.01)
+
+
 def test_apply_and_revert_by_exact_unit_name(engine, launched):
     prog = start_limited(["sleep", "60"], Limits.simple(cpu_percent=90, memory_max=mib(400)))
     launched.append(prog)
@@ -63,13 +78,13 @@ def test_apply_and_revert_by_exact_unit_name(engine, launched):
                                            units=(prog.unit.name,)),))
     state = engine.apply_profile(profile)
     assert [e.unit for e in state.entries] == [prog.unit] and not state.failures
-    assert read(f"{cg}/cpu.max") == "30000 100000"
-    assert int(read(f"{cg}/memory.max")) == mib(256)
+    assert settles(f"{cg}/cpu.max", "30000 100000")
+    assert settles(f"{cg}/memory.max", str(mib(256)))
 
     result = engine.revert()
     assert result.complete
-    assert read(f"{cg}/cpu.max") == "90000 100000"
-    assert int(read(f"{cg}/memory.max")) == mib(400)
+    assert settles(f"{cg}/cpu.max", "90000 100000")
+    assert settles(f"{cg}/memory.max", str(mib(400)))
     # öneri §5: "geri alma sonrası birim özellikleri uygulama öncesindeki değerlere döner (systemctl show)"
     after = {p: _show(prog.unit, p) for p in before}
     assert after == before
@@ -78,15 +93,18 @@ def test_apply_and_revert_by_exact_unit_name(engine, launched):
 def test_app_name_matching_on_real_scope(engine, app_scope):
     unit, proc = app_scope
     cg = proc_cgroup_dir(proc.pid)
-    assert read(f"{cg}/cpu.max").startswith("max")
+    # systemd cpu denetleyicisini bir birim CPU sınırı isteyene kadar açmaz; bu yüzden yeni
+    # kapsamda cpu.max henüz olmayabilir. Başlangıç değeri systemd'den okunur.
+    assert SystemdBackend().get_unit_limits(unit).cpu_percent == INFINITY
 
     profile = Profile("Uygulama", (Rule("user", Limits(cpu_percent=25), apps=("PKYTEST-uyuyan",)),))
     state = engine.apply_profile(profile)
     assert unit in state.units
-    assert read(f"{cg}/cpu.max") == "25000 100000"
+    assert settles(f"{cg}/cpu.max", "25000 100000")
 
     engine.revert()
-    assert read(f"{cg}/cpu.max").startswith("max")
+    # CPU sınırı kalmayınca systemd bu birimde cpu denetleyicisini kapatır: cpu.max ya yoktur ya "max …"
+    assert settles(f"{cg}/cpu.max", lambda v: v is None or v.startswith("max"))
     assert SystemdBackend().get_unit_limits(unit).cpu_percent == INFINITY
 
 
@@ -97,11 +115,11 @@ def test_state_file_allows_revert_from_new_engine(tmp_path, launched):
     cg = proc_cgroup_dir(prog.pid)
     rule = Rule("user", Limits(cpu_percent=20), units=(prog.unit.name,))
     ProfileEngine(ProfileStore(tmp_path, builtin_dirs=[]), SystemdBackend()).apply_profile(Profile("P", (rule,)))
-    assert read(f"{cg}/cpu.max") == "20000 100000"
+    assert settles(f"{cg}/cpu.max", "20000 100000")
 
     result = ProfileEngine(ProfileStore(tmp_path, builtin_dirs=[]), SystemdBackend()).revert()
     assert result is not None and result.complete
-    assert read(f"{cg}/cpu.max") == "80000 100000"
+    assert settles(f"{cg}/cpu.max", "80000 100000")
 
 
 def test_revert_after_program_exit_reports_gone(engine, launched):

@@ -2,9 +2,10 @@
 
 > Ortak rapora aktarılacak bölüm taslağıdır. Test adları `tests/unit/test_profiles.py`,
 > `tests/unit/test_profile_cli.py` ve `tests/integration/test_profiles_systemd.py` dosyalarından
-> alınmıştır. **Pardus 25 üzerindeki ölçüm ve yeniden başlatma sonuçları henüz eklenmedi**;
-> `scripts/profile_reboot_test.py` çıktısı (`docs/results/profile_reboot.txt`) alındıktan sonra
-> §6'daki tablo doldurulacaktır.
+> alınmıştır. Test ortamı: VirtualBox sanal makinesi, Pardus 25.2 GNOME, çekirdek 6.12.118,
+> systemd 257, Python 3.13, 1 vCPU, 2 GB RAM. **Yeniden başlatma dâhil kalıcılık testi henüz
+> çalıştırılmadı**; `scripts/profile_reboot_test.py` çıktısı (`docs/results/profile_reboot.txt`)
+> alındıktan sonra §6'daki tabloya eklenecektir.
 
 ## 1. Görev
 
@@ -146,10 +147,20 @@ Bütün engelleyici çağrılar `run_async` ile iş parçacığında yapılır; 
 | Uygula / geri al | Sahte arka uçla önceki değerlerin birebir dönmesi, kısmi hata, yeniden deneme | Birim testi, geçti |
 | Kalıcılık | Program yeniden açılınca geri alma, bozuk dosya yedeği, atomik yazma, şema sürümü | Birim testi, geçti |
 | Yeniden başlatma (benzetim) | Önyükleme kimliği değişince durumun geçersizleşmesi; yeniden uygulama + geri alma | Birim testi, geçti |
-| Gerçek systemd | Kullanıcı kapsamına profil uygulama, `cpu.max`/`memory.max` ve `systemctl show` ile doğrulama | `tests/integration/test_profiles_systemd.py` — **Pardus'ta çalıştırılacak** |
-| Yeniden başlatma dâhil | `scripts/profile_reboot_test.py hazirla` → yeniden başlat → `dogrula` (cron.service) | **Pardus'ta çalıştırılacak** |
+| Gerçek systemd | Kullanıcı kapsamına profil uygulama, `cpu.max`/`memory.max` ve `systemctl show` ile doğrulama; uygulama adıyla eşleme; yeni motorla geri alma; sonlanmış birim | Pardus 25.2: 5/5 test, art arda 5 çalıştırmada hepsi geçti |
+| Arayüz | `scripts/profile_ui_smoke.py`: profil listesi, uygulama, tek tıkla geri al, düzenleme ve kural pencereleri, `cpu.max` ile doğrulama | Pardus 25.2 (xvfb): 18/18 denetim geçti, ekran görüntüleri `docs/screenshots/20…25` |
+| Yetkisiz işlem | SSH oturumundan sistem servisine profil uygulama (polkit ajanı yok, kullanıcı grupta değil) | Sistem servisleri birim birim reddedildi, kullanıcı birimi yine uygulandı, hata arayüzde gösterildi (görüntü 21) |
+| Yeniden başlatma dâhil | `scripts/profile_reboot_test.py hazirla` → yeniden başlat → `dogrula` (cron.service) | **Henüz çalıştırılmadı** |
 
-Birim testleri: `tests/unit/test_profiles.py` (65 durum) ve `tests/unit/test_profile_cli.py` (7 durum).
+Birim testleri: `tests/unit/test_profiles.py` (65 durum) ve `tests/unit/test_profile_cli.py` (7 durum);
+Pardus 25.2 üzerinde projenin bütün birim testleriyle birlikte 145/145 geçti.
+
+**Gözlem — systemd cgroup'u eşzamansız günceller.** `SetUnitProperties` çağrısı yanıt döndükten
+sonra çekirdekteki `cpu.max` dosyası 10–20 ms daha eski değerde kalıyor (Pardus 25.2'de ölçüldü).
+CPU sınırı tamamen kaldırıldığında systemd o birimde `cpu` denetleyicisini kapatır ve `cpu.max`
+dosyası kaybolur. Entegrasyon testleri bu yüzden çekirdek dosyalarını kısa bir beklemeyle denetler.
+Kullanıcı açısından etkisi yoktur; ancak ölçüm betikleri sınır koyduktan hemen sonra okuma
+yapmamalıdır.
 
 ## 7. Paketleme
 

@@ -196,6 +196,7 @@ python3 -m pytest                    # birim testleri (systemd gerektirmez)
 python3 -m pytest tests/integration  # Pardus üzerinde, gerçek systemd ile (stress-ng gerekir)
 python3 scripts/cpu_accuracy.py      # CPU sınırı doğruluk deneyi → docs/results/cpu_accuracy.csv
 xvfb-run -a python3 scripts/ui_smoke.py docs/screenshots   # arayüz duman testi + ekran görüntüleri
+xvfb-run -a python3 scripts/profile_ui_smoke.py docs/screenshots   # profil ekranları duman testi
 
 # Kalıcılık ve geri alma, yeniden başlatma dâhil → docs/results/profile_reboot.txt
 python3 scripts/profile_reboot_test.py hazirla

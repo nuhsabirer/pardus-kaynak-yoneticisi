@@ -183,7 +183,8 @@ class ProfileEditorDialog(Gtk.Dialog):
         self.store = Gtk.ListStore(str, str, str)   # hedef, eşleşme, sınırlar
         self.view = Gtk.TreeView(model=self.store)
         for i, (title, expand) in enumerate((("Hedef", False), ("Eşleşme", True), ("Sınırlar", True))):
-            cell = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END)
+            # "Hedef" kısa ve sabit metindir, kesilmesin; uzun sütunlar "…" ile kısaltılır
+            cell = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END if expand else Pango.EllipsizeMode.NONE)
             col = Gtk.TreeViewColumn(title, cell, text=i)
             col.set_expand(expand)
             col.set_resizable(True)
