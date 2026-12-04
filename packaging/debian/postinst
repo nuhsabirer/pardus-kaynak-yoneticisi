@@ -1,0 +1,56 @@
+#!/bin/sh
+# pardus-kaynak-yoneticisi postinst: grup, cgroup delegasyonu, Python bayt kodu.
+# Kaynaktan kurulumdaki scripts/install-system-config.sh ile aynı kararları verir;
+# polkit kuralı ise paketle /usr/share/polkit-1/rules.d altına kurulur.
+set -e
+
+GROUP=kaynakyoneticisi
+DROPIN_DIR=/etc/systemd/system/user@.service.d
+DROPIN=$DROPIN_DIR/50-kaynak-yoneticisi-delegate.conf
+MARKER="# pardus-kaynak-yoneticisi paketi tarafından oluşturuldu"
+
+user_service_delegates_cpu() {
+    # systemd'nin kendi user@.service dosyası (Debian 13 / Pardus 25: "Delegate=pids memory cpu")
+    for f in /usr/lib/systemd/system/user@.service /lib/systemd/system/user@.service; do
+        if [ -f "$f" ]; then
+            grep -Eq '^Delegate=(yes|.*\bcpu\b)' "$f" && return 0
+            return 1
+        fi
+    done
+    return 1
+}
+
+case "$1" in
+    configure)
+        if ! getent group "$GROUP" >/dev/null; then
+            groupadd --system "$GROUP"
+        fi
+
+        if [ ! -f /sys/fs/cgroup/cgroup.controllers ]; then
+            echo "UYARI: cgroup v2 birleşik hiyerarşi kullanılmıyor; Kaynak Yöneticisi bu sistemde çalışmaz." >&2
+        elif user_service_delegates_cpu; then
+            :   # cpu zaten kullanıcı oturumuna delege ediliyor; drop-in gerekmez
+        elif [ ! -f "$DROPIN" ]; then
+            mkdir -p "$DROPIN_DIR"
+            cat > "$DROPIN" <<EOF
+$MARKER
+# Kullanıcı oturumundaki uygulamalara CPU/bellek sınırı konabilmesi için
+# denetleyicileri systemd --user yöneticisine delege et.
+[Service]
+Delegate=cpu cpuset io memory pids
+EOF
+            if [ -d /run/systemd/system ]; then
+                systemctl daemon-reload || true
+            fi
+            echo "cpu denetleyicisi delegasyonu ayarlandı; etkili olması için oturumu kapatıp açın."
+        fi
+
+        python3 -m compileall -q /usr/lib/python3/dist-packages/kaynak_yoneticisi >/dev/null 2>&1 || true
+
+        echo "Pardus Kaynak Yöneticisi kuruldu."
+        echo "Sistem servislerine parola sormadan sınır koyabilmek için kullanıcıyı gruba ekleyin:"
+        echo "    sudo usermod -aG $GROUP KULLANICI_ADI   (ardından oturumu kapatıp açın)"
+        ;;
+esac
+
+exit 0

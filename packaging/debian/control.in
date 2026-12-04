@@ -1,0 +1,19 @@
+Package: pardus-kaynak-yoneticisi
+Version: @VERSION@
+Architecture: all
+Section: admin
+Priority: optional
+Maintainer: @MAINTAINER@
+Installed-Size: @SIZE@
+Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-3.0, python3-psutil, systemd, polkitd | policykit-1
+Suggests: stress-ng
+Homepage: https://github.com/nuhsabirer/pardus-kaynak-yoneticisi
+Description: cgroup v2 ve systemd tabanlı uygulama ve servis kaynak sınırlandırma aracı
+ Pardus Kaynak Yöneticisi, uygulamalara ve systemd servislerine grafik arayüzden
+ CPU ve bellek sınırı koyar. Programları sınırlı başlatabilir, çalışan birimlere
+ çalışma anında sınır atayabilir ve "Ders Modu", "Düşük RAM Modu" gibi
+ adlandırılmış profilleri tek tıkla uygulayıp geri alabilir.
+ .
+ Sınırlar systemd D-Bus API'si üzerinden çalışma anında uygulanır ve yeniden
+ başlatmada kalkar. Sistem servisleri için polkit yetkisi istenir;
+ kaynakyoneticisi grubundaki kullanıcılar parola girmeden sınır koyabilir.

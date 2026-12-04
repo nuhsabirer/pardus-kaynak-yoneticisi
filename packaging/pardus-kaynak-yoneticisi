@@ -1,0 +1,13 @@
+#!/usr/bin/python3
+"""Pardus Kaynak Yöneticisi başlatıcısı (/usr/bin/pardus-kaynak-yoneticisi).
+
+    pardus-kaynak-yoneticisi               grafik arayüz
+    pardus-kaynak-yoneticisi cli ...       sınır komutları
+    pardus-kaynak-yoneticisi profil ...    profil komutları
+"""
+
+import sys
+
+from kaynak_yoneticisi.__main__ import main
+
+sys.exit(main())

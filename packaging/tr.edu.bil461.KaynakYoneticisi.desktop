@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Kaynak Yöneticisi
+Name[en]=Resource Manager
+GenericName=Uygulama ve servis kaynak sınırlandırma
+Comment=Uygulamalara ve servislere CPU ve bellek sınırı koyun, profilleri tek tıkla uygulayın
+Comment[en]=Limit CPU and memory of applications and services with one-click profiles
+Exec=pardus-kaynak-yoneticisi
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;GTK;
+Keywords=cgroup;systemd;CPU;RAM;bellek;sınır;profil;ders;
+StartupNotify=true
