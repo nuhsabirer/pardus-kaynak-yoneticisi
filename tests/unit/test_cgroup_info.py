@@ -93,3 +93,9 @@ def test_unit_for_pid_v1_only(tmp_path):
 def test_session_scope_flag():
     assert UnitRef("session-2.scope", "system").is_session_scope
     assert not UnitRef("app-x.scope", "user").is_session_scope
+
+
+def test_display_name_unescapes_systemd_bytes():
+    ref = UnitRef(r"app-gnome-org.gnome.Evolution\x2dalarm\x2dnotify-1763.scope", "user")
+    assert ref.display_name == "app-gnome-org.gnome.Evolution-alarm-notify-1763.scope"
+    assert UnitRef("cron.service", "system").display_name == "cron.service"

@@ -306,7 +306,7 @@ class SetLimitDialog(Gtk.Dialog):
         kind = ("Sistem birimi — değişiklik için yönetici onayı gerekebilir" if unit.bus == "system"
                 else "Kullanıcı oturumu birimi")
         title = Gtk.Label(xalign=0, selectable=True)
-        title.set_markup(f"<b>{_esc(unit.name)}</b>\n<small>{_esc(kind)}</small>")
+        title.set_markup(f"<b>{_esc(unit.display_name)}</b>\n<small>{_esc(kind)}</small>")
         box.add(title)
 
         if unit.is_session_scope:

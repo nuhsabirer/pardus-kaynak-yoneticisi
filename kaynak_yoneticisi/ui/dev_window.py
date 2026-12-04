@@ -18,7 +18,7 @@ from kaynak_yoneticisi.ui.limit_dialogs import LaunchDialog, SetLimitDialog  # n
 from kaynak_yoneticisi.units import UnitRef  # noqa: E402
 
 _BUSES = (("user", "Uygulamalar ve kullanıcı servisleri"), ("system", "Sistem servisleri"))
-_COL_NAME, _COL_STATE, _COL_DESC = range(3)
+_COL_NAME, _COL_STATE, _COL_DESC, _COL_DISPLAY = range(4)  # NAME gizli: D-Bus'a giden gerçek ad
 
 
 class DevWindow(Gtk.ApplicationWindow):
@@ -53,11 +53,11 @@ class DevWindow(Gtk.ApplicationWindow):
         top.pack_start(self.search, True, True, 0)
         outer.pack_start(top, False, False, 0)
 
-        self.store = Gtk.ListStore(str, str, str)
+        self.store = Gtk.ListStore(str, str, str, str)
         self.filtered = self.store.filter_new()
         self.filtered.set_visible_func(self._visible)
         self.view = Gtk.TreeView(model=self.filtered)
-        for title, col, expand in (("Birim", _COL_NAME, False), ("Durum", _COL_STATE, False),
+        for title, col, expand in (("Birim", _COL_DISPLAY, False), ("Durum", _COL_STATE, False),
                                    ("Açıklama", _COL_DESC, True)):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=col)
             column.set_resizable(True)
@@ -103,12 +103,12 @@ class DevWindow(Gtk.ApplicationWindow):
         self.store.clear()
         for u in sorted(units, key=lambda u: u.ref.name):
             if u.active_state == "active":
-                self.store.append([u.ref.name, u.sub_state, u.description])
+                self.store.append([u.ref.name, u.sub_state, u.description, u.ref.display_name])
         self.status.set_text(f"{len(self.store)} etkin birim")
 
     def _visible(self, model, it, _data) -> bool:
         needle = self.search.get_text().casefold()
-        return not needle or needle in model[it][_COL_NAME].casefold() or needle in model[it][_COL_DESC].casefold()
+        return not needle or needle in model[it][_COL_DISPLAY].casefold() or needle in model[it][_COL_DESC].casefold()
 
     def _selected(self) -> UnitRef | None:
         model, it = self.view.get_selection().get_selected()

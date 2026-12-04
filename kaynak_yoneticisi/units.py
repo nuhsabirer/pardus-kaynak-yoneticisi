@@ -11,6 +11,7 @@ Bus = Literal["system", "user"]
 # systemd birim adlarında izin verilen karakterler (unit-name.c: VALID_CHARS)
 _INVALID_UNIT_CHARS = re.compile(r"[^A-Za-z0-9:_.\\-]")
 _SESSION_SCOPE = re.compile(r"^session-[A-Za-z0-9]+\.scope$")
+_ESCAPED_BYTE = re.compile(r"\\x([0-9a-fA-F]{2})")
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,11 @@ class UnitRef:
         """Oturumun tamamını kapsayan scope mu? (Xfce'de tüm uygulamalar burada çalışır;
         buna sınır koymak masaüstünün tamamını sınırlar, arayüz uyarmalıdır.)"""
         return self.bus == "system" and bool(_SESSION_SCOPE.match(self.name))
+
+    @property
+    def display_name(self) -> str:
+        """Arayüzde gösterilecek ad: systemd kaçışları çözülür ("at\\x2dspi" → "at-spi")."""
+        return _ESCAPED_BYTE.sub(lambda m: chr(int(m.group(1), 16)), self.name)
 
     def __str__(self) -> str:
         return f"{self.name} ({'kullanıcı' if self.bus == 'user' else 'sistem'})"

@@ -56,6 +56,8 @@ def format_bytes(value: int | None) -> str:
         return "sınırsız"
     if value >= 1024**3 and value % (1024**3) == 0:
         return f"{value // 1024**3} GiB"
+    if value < 1024**2:
+        return f"{max(1, round(value / 1024))} KiB" if value else "0 MiB"  # cron gibi küçük servisler
     return f"{value / 1024**2:.0f} MiB"
 
 
