@@ -74,7 +74,7 @@ class BackendError(KaynakError)             # diğer D-Bus hataları
 
 Arayüz kodu `except KaynakError as e: show_error(str(e))` ile tüm hataları yakalayabilir.
 
-## 3. `units.py` + `systemd_backend.py` — systemd D-Bus sarmalayıcısı (NYS) — **YAZILDI, Pardus'ta doğrulanacak**
+## 3. `units.py` + `systemd_backend.py` — systemd D-Bus sarmalayıcısı (NYS) — **HAZIR, Pardus 25.2 üzerinde doğrulandı** (tests/integration)
 
 `UnitRef` ve `UnitInfo` saf veri türleridir ve `kaynak_yoneticisi.units` içindedir (Gio gerektirmez):
 
@@ -137,7 +137,7 @@ def unit_for_pid(pid: int) -> UnitRef | None
     # /proc/PID/cgroup'tan sürecin ait olduğu birimi bulur (süreç listesindeki "Birim" sütunu için).
 ```
 
-## 5. `launcher.py` — Programı sınırlı başlatma (NYS) — **YAZILDI, Pardus'ta doğrulanacak**
+## 5. `launcher.py` — Programı sınırlı başlatma (NYS) — **HAZIR, Pardus 25.2 üzerinde doğrulandı** (tests/integration)
 
 ```python
 @dataclass
@@ -145,14 +145,20 @@ class LaunchedProgram:
     unit: UnitRef                    # "pky-firefox-4321.scope" (kullanıcı oturumu)
     pid: int
     process: subprocess.Popen
+    argv: list[str]                  # (özellik) kullanıcının başlattığı komut
+    program: str                     # (özellik) "firefox"
 
 def start_limited(argv: list[str], limits: Limits) -> LaunchedProgram
 ```
 
 ## 6. Arayüz bağlantı noktaları
 
+`ui/app.py` `ui/main_window.py` varsa `MainWindow(application=app)` açar; yoksa geçici
+`ui/dev_window.py` (sade birim listesi + iki pencere) açılır. Pencereler kendi `show_all()`
+çağrılarını yapar ve kapanınca kendilerini yok eder; çağıran yalnızca oluşturur.
+
 ```python
-# NYS — ui/limit_dialogs.py
+# NYS — ui/limit_dialogs.py — HAZIR (scripts/ui_smoke.py ile doğrulandı)
 class LaunchDialog(Gtk.Dialog):          # "Programı sınırlı başlat"
     def __init__(self, parent: Gtk.Window, on_launched: Callable[[LaunchedProgram], None] | None = None)
 class SetLimitDialog(Gtk.Dialog):        # "Sınır ayarla"
