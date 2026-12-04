@@ -92,7 +92,8 @@ soruluyor. Ayrı bir yetkili yardımcı süreç ve kendi `.policy` eylemimiz bu 
 
 | Test türü | Sayı | Ortam | Sonuç |
 |---|---|---|---|
-| Birim testleri (`tests/unit`) | 71 | Pardus 25.2 | 71/71 geçti |
+| Birim testleri (`tests/unit`) | 73 | Pardus 25.2 | 73/73 geçti |
+| Elle uçtan uca deneme (GNOME oturumu) | 2 senaryo | Pardus 25.2 | ikisi de beklendiği gibi (bkz. aşağı) |
 | Entegrasyon testleri (`tests/integration`) | 17 | Pardus 25.2, gerçek systemd | 17/17 geçti |
 | Arayüz duman testi (`scripts/ui_smoke.py`) | 6 senaryo, 19 denetim | Xvfb | 19/19 geçti |
 | CPU doğruluk deneyi (`scripts/cpu_accuracy.py`) | 3 hedef × 5 tekrar | Pardus 25.2 | aşağıda |
@@ -132,7 +133,23 @@ fiilen devredeydi.
    Gruba eklenmeden önce açılmış oturumdaki süreçlerde grup bulunmadığı için kural
    eşleşmiyordu. Çözüm, kurulumdan sonra oturumu kapatıp açmak. README ve kurulum betiği
    bunu söylüyor.
-   *(Oturum yeniden açıldıktan sonraki uçtan uca doğrulama: \_\_\_ — eklenecek.)*
+
+   Oturum yeniden açıldıktan sonra GNOME oturumunda, `kaynakyoneticisi` grubundaki
+   kullanıcıyla uçtan uca deneme yapıldı:
+   - Arayüzden `cron.service`e CPU %30 ve 256 MiB sınırı **parola sorulmadan** uygulandı.
+     Çekirdekte `cpu.max=30000 100000` ve `memory.max=268435456` görüldü; drop-in'ler
+     `/run/systemd/system.control/` altında oluştu.
+   - Aynı kullanıcının `systemctl restart` ve `systemctl stop cron.service` istekleri
+     reddedildi.
+   - SSH (uzak) oturumundan gelen sınır isteği reddedildi.
+
+   Ekran görüntüleri `docs/screenshots/09-12` altında.
+
+   Aynı oturumda "Programı sınırlı başlat" ile Firefox ESR açıldı. Firefox'un 11 sürecinin
+   (ana süreç, Web Content, Socket, RDD, WebExtensions …) **hepsi**
+   `pky-firefox-esr-<pid>.scope` içinde ve CPU %50 / 1024 MiB sınırı altında başladı.
+   Firefox açılışta yaklaşık 726 MiB kullanıyor; bu yüzden 1 GiB sınırda birkaç sekme
+   açılınca yumuşak sınıra (922 MiB) ulaşılabilir.
 2. **Parola penceresi için yaklaşık 25 saniyelik süre.** systemd, polkit yanıtını kendi D-Bus
    zaman aşımı kadar bekliyor. Bu sürede yanıtlanmayan parola penceresi `NoReply` hatasıyla
    sonuçlanıyor (günlükte yaklaşık 25 sn aralıklarla gözlendi). Kullanıcıya teknik hata yerine
