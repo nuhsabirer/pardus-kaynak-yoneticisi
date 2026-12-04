@@ -1,0 +1,16 @@
+tekrar,hedef_yuzde,cgroup_yuzde,psutil_yuzde,sapma_puan,bagil_hata_yuzde,kisitlanan_periyot,toplam_periyot,pencere_sn,birim
+1,30,29.99,29.9,-0.01,0.03,100,100,10.001,pky-stress-ng-39968.scope
+2,30,30.0,30.1,-0.0,0.01,100,100,10.001,pky-stress-ng-39975.scope
+3,30,30.0,30.1,0.0,0.01,100,100,10.001,pky-stress-ng-39979.scope
+4,30,30.01,30.0,0.01,0.02,100,100,10.0,pky-stress-ng-39983.scope
+5,30,29.98,30.0,-0.02,0.08,100,100,10.001,pky-stress-ng-40006.scope
+1,50,50.01,50.0,0.01,0.02,100,100,10.001,pky-stress-ng-40011.scope
+2,50,50.01,50.0,0.01,0.02,100,100,10.001,pky-stress-ng-40017.scope
+3,50,50.09,50.08,0.09,0.17,100,100,10.004,pky-stress-ng-40021.scope
+4,50,49.99,49.9,-0.01,0.01,100,100,10.001,pky-stress-ng-40073.scope
+5,50,49.98,49.9,-0.02,0.03,100,100,10.001,pky-stress-ng-40077.scope
+1,70,70.0,70.09,-0.0,0.01,100,100,10.001,pky-stress-ng-40097.scope
+2,70,70.02,70.1,0.02,0.03,100,100,10.001,pky-stress-ng-40119.scope
+3,70,70.05,70.09,0.05,0.06,100,100,10.001,pky-stress-ng-40142.scope
+4,70,70.01,70.1,0.01,0.01,100,100,10.0,pky-stress-ng-40163.scope
+5,70,70.0,70.0,0.0,0.0,100,100,10.0,pky-stress-ng-40175.scope

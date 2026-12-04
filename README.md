@@ -29,8 +29,15 @@ BİL 461 İşletim Sistemleri dönem projesi.
 git clone <depo-adresi> pardus-kaynak-yoneticisi
 cd pardus-kaynak-yoneticisi
 sudo scripts/install-system-config.sh --add-user "$USER"
-# Delegasyon drop-in'i yazıldıysa ya da gruba eklendiyseniz oturumu kapatıp açın.
+# ÖNEMLİ: ardından oturumu kapatıp açın (ya da yeniden başlatın).
 ```
+
+**Neden oturumu yeniden açmak gerekiyor?** polkit, D-Bus üzerinden gelen bir isteğin
+gruplarını isteği yapan *süreçten* okur. Gruba eklenmeden önce açılmış oturumdaki süreçlerde
+(GNOME'un başlattığı uygulamalar dahil) `kaynakyoneticisi` grubu yoktur; bu yüzden kural
+oturum yeniden açılana kadar devreye girmez ve sistem servisleri için yönetici parolası sorulur.
+Pardus 25'te `cpu` ve `memory` denetleyicileri kullanıcı oturumuna zaten delege edilmiştir;
+betik bunu görür ve delegasyon ayarına dokunmaz.
 
 ## Çalıştırma
 
@@ -55,7 +62,9 @@ python3 -m kaynak_yoneticisi cli reset apt-daily-upgrade.service
 
 ```sh
 python3 -m pytest                    # birim testleri (systemd gerektirmez)
-python3 -m pytest tests/integration  # Pardus üzerinde, gerçek systemd ile
+python3 -m pytest tests/integration  # Pardus üzerinde, gerçek systemd ile (stress-ng gerekir)
+python3 scripts/cpu_accuracy.py      # CPU sınırı doğruluk deneyi → docs/results/cpu_accuracy.csv
+xvfb-run -a python3 scripts/ui_smoke.py docs/screenshots   # arayüz duman testi + ekran görüntüleri
 ```
 
 ## Proje yapısı

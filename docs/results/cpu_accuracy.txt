@@ -1,0 +1,26 @@
+Makine: 2 çekirdek, yük: stress-ng --cpu 2 (talep %200)
+Hedefler: [30, 50, 70], tekrar: 5, pencere: 10 sn
+
+  hedef %30 #1: cgroup %29.99  psutil %29.90  sapma -0.01 puan
+  hedef %30 #2: cgroup %30.00  psutil %30.10  sapma -0.00 puan
+  hedef %30 #3: cgroup %30.00  psutil %30.10  sapma +0.00 puan
+  hedef %30 #4: cgroup %30.01  psutil %30.00  sapma +0.01 puan
+  hedef %30 #5: cgroup %29.98  psutil %30.00  sapma -0.02 puan
+  hedef %50 #1: cgroup %50.01  psutil %50.00  sapma +0.01 puan
+  hedef %50 #2: cgroup %50.01  psutil %50.00  sapma +0.01 puan
+  hedef %50 #3: cgroup %50.09  psutil %50.08  sapma +0.09 puan
+  hedef %50 #4: cgroup %49.99  psutil %49.90  sapma -0.01 puan
+  hedef %50 #5: cgroup %49.98  psutil %49.90  sapma -0.02 puan
+  hedef %70 #1: cgroup %70.00  psutil %70.09  sapma -0.00 puan
+  hedef %70 #2: cgroup %70.02  psutil %70.10  sapma +0.02 puan
+  hedef %70 #3: cgroup %70.05  psutil %70.09  sapma +0.05 puan
+  hedef %70 #4: cgroup %70.01  psutil %70.10  sapma +0.01 puan
+  hedef %70 #5: cgroup %70.00  psutil %70.00  sapma +0.00 puan
+
+| Hedef | Ortalama (cgroup) | Std. sapma | Ortalama (psutil) | En büyük mutlak sapma | Ort. bağıl hata |
+|---|---|---|---|---|---|
+| %30 | %30.00 | 0.01 | %30.02 | 0.02 puan | %0.03 |
+| %50 | %50.02 | 0.04 | %49.98 | 0.09 puan | %0.05 |
+| %70 | %70.02 | 0.02 | %70.08 | 0.05 puan | %0.02 |
+
+Ham veri: docs/results/cpu_accuracy.csv
