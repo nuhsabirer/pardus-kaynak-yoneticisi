@@ -77,6 +77,11 @@ _NOT_FOUND_ERRORS = {
     "org.freedesktop.systemd1.NoSuchUnit",
     "org.freedesktop.systemd1.LoadFailed",
 }
+_TIMEOUT_ERRORS = {
+    "org.freedesktop.DBus.Error.NoReply",
+    "org.freedesktop.DBus.Error.Timeout",
+    "org.freedesktop.DBus.Error.TimedOut",
+}
 
 
 class Connection:
@@ -124,8 +129,13 @@ def translate_error(e: GLib.Error, method: str, unit: str | None = None) -> Kayn
         )
     if remote in _NOT_FOUND_ERRORS:
         return UnitNotFoundError(f"Birim bulunamadı: {detail}")
-    if e.matches(Gio.io_error_quark(), Gio.IOErrorEnum.TIMED_OUT):
-        return BackendError(f"systemd {method} çağrısına zamanında yanıt vermedi.")
+    if remote in _TIMEOUT_ERRORS or e.matches(Gio.io_error_quark(), Gio.IOErrorEnum.TIMED_OUT):
+        # systemd, polkit yanıtını kendi D-Bus zaman aşımı kadar (~25 sn) bekler; parola penceresi
+        # bu sürede yanıtlanmazsa çağrı NoReply ile döner.
+        return BackendError(
+            f"systemd {method} çağrısı zaman aşımına uğradı. Yönetici parola penceresi açıldıysa "
+            f"zamanında yanıtlanmamış olabilir; yeniden deneyin."
+        )
     return BackendError(f"systemd {method} çağrısı başarısız oldu: {detail} [{remote or e.domain}]")
 
 

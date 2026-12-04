@@ -245,6 +245,8 @@ class Limits:
             parts.append(f"bellek üst sınırı {format_bytes(self.memory_max)}")
         if self.memory_high is not None:
             parts.append(f"yumuşak sınır {format_bytes(self.memory_high)}")
-        if self.memory_swap_max is not None:
+        if self.memory_swap_max == 0:
+            parts.append("takas kapalı")
+        elif self.memory_swap_max is not None:
             parts.append(f"takas {format_bytes(self.memory_swap_max)}")
         return ", ".join(parts) if parts else "değişiklik yok"

@@ -137,4 +137,4 @@ def test_from_dict_rejects_non_object():
 
 def test_describe_is_human_readable():
     text = Limits.simple(cpu_percent=30, memory_max=mib(512)).describe()
-    assert "CPU %30" in text and "512 MiB" in text and "takas 0 MiB" in text
+    assert "CPU %30" in text and "512 MiB" in text and "takas kapalı" in text

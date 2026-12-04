@@ -51,6 +51,7 @@ except OSError as e:
     sys.stderr.write("kaynak-yoneticisi: %s calistirilamadi: %s\n" % (sys.argv[2], e))
     sys.exit(127)
 """
+_TRAMPOLINE_ARGC = 4  # [python, "-c", _TRAMPOLINE, fd] + argv
 
 
 @dataclass
@@ -61,6 +62,15 @@ class LaunchedProgram:
 
     def poll(self) -> int | None:
         return self.process.poll()
+
+    @property
+    def argv(self) -> list[str]:
+        """Kullanıcının başlattığı komut (trambolin önekleri olmadan)."""
+        return list(self.process.args[_TRAMPOLINE_ARGC:])
+
+    @property
+    def program(self) -> str:
+        return os.path.basename(self.argv[0])
 
 
 def scope_name_for(argv: list[str], pid: int) -> str:
