@@ -1,0 +1,35 @@
+{
+  "name": "Ders Modu",
+  "description": "Ders sırasında arka planda başlayan paket güncellemelerini ve dosya dizinleyicilerini sınırlar; ön plandaki video ve uygulamalar akıcı kalır.",
+  "rules": [
+    {
+      "bus": "system",
+      "units": [
+        "apt-daily.service",
+        "apt-daily-upgrade.service",
+        "unattended-upgrades.service",
+        "packagekit.service",
+        "fwupd.service",
+        "man-db.service",
+        "plocate-updatedb.service"
+      ],
+      "limits": {
+        "cpu_percent": 30,
+        "memory_high": 536870912
+      }
+    },
+    {
+      "bus": "user",
+      "units": [
+        "tracker-*.service",
+        "localsearch*.service"
+      ],
+      "limits": {
+        "cpu_percent": 20,
+        "memory_high": 241591910,
+        "memory_max": 268435456,
+        "memory_swap_max": 0
+      }
+    }
+  ]
+}
