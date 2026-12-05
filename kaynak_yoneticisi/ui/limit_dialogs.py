@@ -328,7 +328,8 @@ class SetLimitDialog(Gtk.Dialog):
         box.add(busy)
 
         box.add(_dim(Gtk.Label(
-            label="Sınırlar çalışma anında uygulanır; bilgisayar yeniden başlatıldığında kalkar.",
+            label="İşareti kaldırılan sınır kaldırılır (sınırsız olur). Sınırlar çalışma anında "
+                  "uygulanır; bilgisayar yeniden başlatıldığında kalkar.",
             xalign=0, wrap=True)))
 
         self.connect("response", self._on_response)
