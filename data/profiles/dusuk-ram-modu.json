@@ -1,0 +1,42 @@
+{
+  "name": "Düşük RAM Modu",
+  "description": "Az belleği olan makineler için: tarayıcılara yumuşak bellek sınırı koyar, arka plan servislerinin belleğini kısar.",
+  "rules": [
+    {
+      "bus": "user",
+      "apps": [
+        "firefox*",
+        "*chrom*"
+      ],
+      "limits": {
+        "memory_high": 1073741824
+      }
+    },
+    {
+      "bus": "user",
+      "units": [
+        "tracker-*.service",
+        "localsearch*.service",
+        "evolution-*.service"
+      ],
+      "limits": {
+        "memory_high": 120795955,
+        "memory_max": 134217728,
+        "memory_swap_max": 0
+      }
+    },
+    {
+      "bus": "system",
+      "units": [
+        "apt-daily.service",
+        "apt-daily-upgrade.service",
+        "unattended-upgrades.service",
+        "packagekit.service",
+        "fwupd.service"
+      ],
+      "limits": {
+        "memory_high": 268435456
+      }
+    }
+  ]
+}

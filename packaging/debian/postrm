@@ -1,0 +1,23 @@
+#!/bin/sh
+# purge: yalnızca bu paketin yazdığı delegasyon drop-in'i silinir.
+# kaynakyoneticisi grubu silinmez (Debian'da sistem gruplarını silmek önerilmez; dosya
+# sahipliklerinde ya da başka kurallarda kullanılıyor olabilir). Kullanıcıların
+# ~/.config/pardus-kaynak-yoneticisi/ profillerine dokunulmaz.
+set -e
+
+DROPIN=/etc/systemd/system/user@.service.d/50-kaynak-yoneticisi-delegate.conf
+MARKER="# pardus-kaynak-yoneticisi paketi tarafından oluşturuldu"
+
+case "$1" in
+    purge)
+        if [ -f "$DROPIN" ] && head -n 1 "$DROPIN" | grep -qF "$MARKER"; then
+            rm -f "$DROPIN"
+            rmdir /etc/systemd/system/user@.service.d 2>/dev/null || true
+            if [ -d /run/systemd/system ]; then
+                systemctl daemon-reload || true
+            fi
+        fi
+        ;;
+esac
+
+exit 0

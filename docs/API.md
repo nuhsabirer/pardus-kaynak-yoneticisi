@@ -21,7 +21,7 @@ Değişiklik gerekiyorsa önce bu belgeyi güncelleyip gruba haber verin; imzala
 | Dosya | Sahip |
 |---|---|
 | `limits.py`, `errors.py`, `units.py`, `systemd_backend.py`, `cgroup_info.py`, `launcher.py`, `cli.py`, `ui/limit_dialogs.py`, `data/polkit/` | Nuh (NYS) |
-| `profiles.py`, `ui/profile_panel.py`, `data/profiles/`, `packaging/` | Furkan (FY) |
+| `profiles.py`, `profile_cli.py`, `ui/profile_panel.py`, `data/profiles/`, `packaging/`, `scripts/profile_reboot_test.py` | Furkan (FY) |
 | `metrics.py`, `ui/main_window.py`, `ui/charts.py`, `scripts/experiments/` | Kayrahan (KTT) |
 | `__main__.py`, `README.md` | Ortak |
 
@@ -164,9 +164,11 @@ class LaunchDialog(Gtk.Dialog):          # "Programı sınırlı başlat"
 class SetLimitDialog(Gtk.Dialog):        # "Sınır ayarla"
     def __init__(self, parent: Gtk.Window, unit: UnitRef, on_applied: Callable[[UnitRef, Limits], None] | None = None)
 
-# FY — ui/profile_panel.py
+# FY — ui/profile_panel.py — HAZIR
 class ProfilePanel(Gtk.Box):             # Ana pencerede bir sekme/kenar paneli olarak gömülür
-    def __init__(self, parent_window: Gtk.Window)
+    def __init__(self, parent_window: Gtk.Window, engine: ProfileEngine | None = None)
+class ProfileWindow(Gtk.Window):         # paneli ayrı pencerede açar (dev_window'daki "Profiller" düğmesi)
+    def __init__(self, parent: Gtk.Window | None = None)
 
 # KTT — ui/main_window.py
 class MainWindow(Gtk.ApplicationWindow):
@@ -175,14 +177,53 @@ class MainWindow(Gtk.ApplicationWindow):
     # ProfilePanel'i gömer
 ```
 
-## 7. Profil motoru (FY) — beklenen asgari arayüz
+## 7. `profiles.py` — Profil motoru (FY) — **HAZIR, birim testli** (tests/unit/test_profiles.py)
+
+Gio/GTK içe aktarmaz; arka uç (`systemd_backend`) ilk gerçek kullanımda yüklenir.
 
 ```python
-def load_profiles() -> list[Profile]
-def save_profile(p: Profile) -> None
-def apply_profile(p: Profile) -> AppliedState        # her eşleşen birim için önce get_unit_limits ile eski değeri saklar
-def revert(state: AppliedState) -> None              # saklanan değerleri set_unit_limits ile geri yükler
+@dataclass(frozen=True)
+class Rule:
+    bus: Literal["system", "user"]
+    limits: Limits                  # None alan = dokunma
+    units: tuple[str, ...] = ()     # fnmatch desenleri; jokersiz tam ad durmuş servise de uygulanır
+    apps: tuple[str, ...] = ()      # uygulama adı desenleri (büyük/küçük harf duyarsız)
+    def validate(self) -> list[str]
+    def matches(self, unit: UnitInfo | UnitRef) -> bool   # korunan birimler (session-*.scope, systemd-*,
+                                                          # pky-* ...) yalnızca tam adla eşleşir
+
+@dataclass(frozen=True)
+class Profile:
+    name: str
+    rules: tuple[Rule, ...]
+    description: str = ""
+    builtin: bool = False           # data/profiles ya da /usr/share/.../profiles'tan geldiyse
+    def to_dict(self) -> dict ; @classmethod from_dict(d) -> Profile   # InvalidProfileError(.problems)
+
+@dataclass
+class AppliedState:                 # ~/.config/pardus-kaynak-yoneticisi/etkin-profil.json
+    profile_name: str; applied_at: float; boot_id: str
+    entries: list[AppliedEntry]     # AppliedEntry(unit, previous: Limits, applied: Limits)
+    failures: list[Failure]         # Failure(unit, message) — ör. polkit reddi; diğer birimler yine uygulanır
+    missing: list[UnitRef]          # profilde adı geçen ama sistemde olmayan birimler
+
+class ProfileStore(config_dir=None, builtin_dirs=None)      # dosya okuma/yazma (atomik), geçmiş
+    load_profiles() -> list[Profile]; get(name); save_profile(p, replace=None); delete_profile(name)
+    load_state() -> AppliedState | None   # önyükleme kimliği değiştiyse None (sınırlar zaten kalktı)
+    history() -> list[dict]
+
+class ProfileEngine(store=None, backend=None)               # backend: list_units/get_unit_limits/set_unit_limits
+    resolve(p) -> ([(UnitRef, Rule)], [UnitRef])            # neye uygulanacak? (değiştirmez; önizleme)
+    apply_profile(p, progress=None) -> AppliedState         # etkin profil varsa önce onu geri alır
+    revert(progress=None) -> RevertResult | None            # RevertResult(restored, gone, failures)
+    active_state() -> AppliedState | None
+
+# Modül düzeyi kısayollar (varsayılan motor): load_profiles, save_profile, delete_profile,
+# apply_profile, revert, active_state
 ```
+
+Tüm `apply_profile` / `revert` çağrıları engelleyicidir (polkit) → arayüzden `run_async` ile.
+Profil komut satırı: `python3 -m kaynak_yoneticisi profil ...` (`profile_cli.py`).
 
 ## 8. Ölçüm modülü (KTT) — beklenen asgari arayüz
 

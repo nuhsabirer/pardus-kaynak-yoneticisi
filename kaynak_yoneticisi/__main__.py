@@ -1,4 +1,5 @@
-"""Giriş noktası: `python3 -m kaynak_yoneticisi` arayüzü, `python3 -m kaynak_yoneticisi cli ...` komut satırını açar."""
+"""Giriş noktası: `python3 -m kaynak_yoneticisi` arayüzü, `... cli ...` sınır komutlarını,
+`... profil ...` profil komutlarını açar."""
 
 import sys
 
@@ -8,6 +9,10 @@ def main() -> int:
         from kaynak_yoneticisi import cli
 
         return cli.main(sys.argv[2:])
+    if len(sys.argv) > 1 and sys.argv[1] in ("profil", "profile"):
+        from kaynak_yoneticisi import profile_cli
+
+        return profile_cli.main(sys.argv[2:])
 
     from kaynak_yoneticisi.ui.app import run
 

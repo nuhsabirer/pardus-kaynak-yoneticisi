@@ -1,0 +1,12 @@
+#!/bin/sh
+# postinst'in derlediği bayt kodu paket dosyası değildir; kaldırırken temizlenir.
+set -e
+
+case "$1" in
+    remove|upgrade|deconfigure)
+        find /usr/lib/python3/dist-packages/kaynak_yoneticisi -type d -name __pycache__ \
+            -exec rm -rf {} + 2>/dev/null || true
+        ;;
+esac
+
+exit 0

@@ -1,0 +1,21 @@
+== hazirla (2026-12-04 17:03:32, birim cron.service, önyükleme d06bb8c4-13fe-4d09-9ca2-db67666258b7)
+  özgün değerler: {'CPUQuotaPerSecUSec': 'infinity', 'MemoryHigh': 'infinity', 'MemoryMax': 'infinity', 'MemorySwapMax': 'infinity'}
+  [TAMAM] profil kaydedildi
+  [TAMAM] profil uygulandı
+  [TAMAM] CPUQuotaPerSecUSec = 300ms
+  [TAMAM] MemoryMax = 268435456
+  [TAMAM] etkin profil kaydı diskte
+  Şimdi bilgisayarı yeniden başlatın, ardından:  python3 scripts/profile_reboot_test.py dogrula
+Sonuç: BAŞARILI
+
+== dogrula (2026-12-04 17:05:31, birim cron.service, önyükleme d174f45f-fd4e-4236-a91b-a9f92d306613)
+  [TAMAM] sistem yeniden başlatılmış (önyükleme kimliği değişti)
+  [TAMAM] profil dosyası yeniden başlatmadan sonra korunmuş
+  [TAMAM] eski etkin profil kaydı geçersiz sayıldı
+  [TAMAM] geçmişe 'yeniden başlatmada kalktı' yazıldı
+  [TAMAM] sınırlar yeniden başlatmada kendiliğinden kalkmış
+  [TAMAM] profil yeniden uygulandı
+  [TAMAM] geri alma hatasız tamamlandı
+  [TAMAM] geri alma sonrası değerler özgün değerlere eşit: {'CPUQuotaPerSecUSec': 'infinity', 'MemoryHigh': 'infinity', 'MemoryMax': 'infinity', 'MemorySwapMax': 'infinity'}
+Sonuç: BAŞARILI
+

@@ -1,0 +1,6 @@
+pardus-kaynak-yoneticisi (0.1.0) unstable; urgency=medium
+
+  * İlk paket: sınırlı başlatma, çalışan birimlere sınır koyma, profil sistemi
+    (Ders Modu, Düşük RAM Modu, kullanıcı profilleri, tek tıkla geri alma).
+
+ -- BİL461 Pardus Kaynak Yöneticisi Grubu <root@localhost>  Fri, 04 Dec 2026 12:00:00 +0300
