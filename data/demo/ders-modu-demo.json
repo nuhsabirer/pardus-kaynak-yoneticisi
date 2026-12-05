@@ -1,0 +1,36 @@
+{
+  "name": "Ders Modu (demo)",
+  "description": "Ders Modu ile aynı kurallar + demodaki benzetilmiş güncelleme servisi (pky-demo-guncelleme.service). Video ve canlı demo için.",
+  "rules": [
+    {
+      "bus": "system",
+      "units": [
+        "pky-demo-guncelleme.service",
+        "apt-daily.service",
+        "apt-daily-upgrade.service",
+        "unattended-upgrades.service",
+        "packagekit.service",
+        "fwupd.service",
+        "man-db.service",
+        "plocate-updatedb.service"
+      ],
+      "limits": {
+        "cpu_percent": 30,
+        "memory_high": 536870912
+      }
+    },
+    {
+      "bus": "user",
+      "units": [
+        "tracker-*.service",
+        "localsearch*.service"
+      ],
+      "limits": {
+        "cpu_percent": 20,
+        "memory_high": 241591910,
+        "memory_max": 268435456,
+        "memory_swap_max": 0
+      }
+    }
+  ]
+}

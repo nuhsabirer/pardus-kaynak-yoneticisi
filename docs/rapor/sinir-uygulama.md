@@ -121,6 +121,16 @@ fiilen devredeydi.
   sayaçlarından beslendiği için tam bağımsız sayılmaz; yalnızca toplama yöntemini
   çapraz doğrular.
 
+<figure>
+<img src="../screenshots/11-gnome-onay-penceresi.png" style="width:72%">
+<figcaption>Şekil 1 — "Sınır ayarla": cron.service için onay penceresi (Pardus 25.2 GNOME). Yumuşak sınır ve takas, kullanıcının girdiği üst sınırdan kendiliğinden hesaplanıp gösteriliyor.</figcaption>
+</figure>
+
+<figure>
+<img src="../screenshots/12-gnome-uygulandi-parolasiz.png" style="width:72%">
+<figcaption>Şekil 2 — Sınır, kaynakyoneticisi grubundaki kullanıcıya parola sorulmadan uygulandı (alt satır). Çekirdekte cpu.max = 30000 100000 doğrulandı.</figcaption>
+</figure>
+
 ## 5. Geliştirme sırasında bulunan sorunlar ve sınırlılıklar
 
 1. **Gruba ekledikten sonra oturumu yeniden açmak gerekiyor.** Kural kurulduktan sonra
@@ -157,7 +167,7 @@ fiilen devredeydi.
 3. **OOM tüm scope'u durduruyor.** Kesin bellek sınırı aşıldığında çekirdek en büyük süreci
    öldürüyor. systemd'nin varsayılan `OOMPolicy=stop` ayarı gereği ardından scope'un tamamı
    durduruluyor ve birim `Result=oom-kill` ile kapanıyor. Yumuşak sınırın varsayılan olarak
-   %90'da açık tutulması bu riski azaltıyor (bkz. 3. bölüm).
+   %90'da açık tutulması bu riski azaltıyor (bkz. Bölüm 6.1.3).
 4. **Tek örnek çalışan uygulamalar.** Firefox ya da GNOME uygulamaları zaten açıksa, yeni
    komut pencereyi var olan örneğe devredip hemen çıkıyor ve sınır o örneğe uygulanmıyor.
    "Programı sınırlı başlat" penceresi bunu 3 sn içinde 0 koduyla çıkış olarak algılıyor ve
