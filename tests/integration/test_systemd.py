@@ -97,7 +97,7 @@ def test_missing_program_is_reported():
 @needs_stress
 def test_cpu_limit_is_enforced(launched):
     """2 çekirdeği doldurmak isteyen yük %30'da tutulur (cpu.stat usage_usec ile ölçülür)."""
-    prog = start_limited(["stress-ng", "--cpu", "2", "--timeout", "20s", "--quiet"],
+    prog = start_limited(["stress-ng", "--cpu", "2", "--cpu-method", "int64", "--timeout", "20s", "--quiet"],
                          Limits.simple(cpu_percent=30))
     launched.append(prog)
     cg = proc_cgroup_dir(prog.pid)

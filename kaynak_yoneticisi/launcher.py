@@ -91,8 +91,12 @@ def _wait_in_cgroup(pid: int, unit_name: str, timeout: float) -> bool:
     return False
 
 
-def start_limited(argv: list[str], limits: Limits, be: SystemdBackend | None = None) -> LaunchedProgram:
+def start_limited(argv: list[str], limits: Limits, be: SystemdBackend | None = None,
+                  *, oom_policy: str | None = None) -> LaunchedProgram:
     """argv'yi verilen sınırlarla yeni bir kullanıcı scope'u içinde başlatır."""
+    # Varsayılan None: systemd politikasını korur. Ölçüm deneyi continue kullanır.
+    if oom_policy not in (None, "continue", "stop", "kill"):
+        raise InvalidLimitsError(["Geçersiz OOM politikası."])
     if not argv:
         raise InvalidLimitsError(["Çalıştırılacak program belirtilmedi."])
     if shutil.which(argv[0]) is None:
@@ -127,6 +131,8 @@ def start_limited(argv: list[str], limits: Limits, be: SystemdBackend | None = N
             ("Description", GLib.Variant("s", f"Kaynak Yöneticisi: {' '.join(argv)}"[:200])),
             ("PIDs", GLib.Variant("au", [proc.pid])),
         ] + [(name, GLib.Variant("t", value)) for name, value in limits.to_properties()]
+        if oom_policy is not None:
+            props.append(("OOMPolicy", GLib.Variant("s", oom_policy)))
         be.conn("user").call(
             SYSTEMD_PATH, MANAGER_IFACE, "StartTransientUnit",
             GLib.Variant("(ssa(sv)a(sa(sv)))", (unit.name, "fail", props, [])), "(o)",
