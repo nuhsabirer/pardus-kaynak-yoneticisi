@@ -490,7 +490,55 @@ def test_crash_in_the_middle_of_apply_is_still_revertible(tmp_path, be, boot):
         ProfileEngine(store, be).apply_profile(lesson_profile())
     del be.fail_set[p]
     result = ProfileEngine(ProfileStore(tmp_path / "c", builtin_dirs=[], boot_id=boot), be).revert()
-    assert result.restored == [a] and be.units[a] == UNLIMITED
+    assert result.restored == [p, a]
+    assert be.units[a] == be.units[p] == UNLIMITED
+
+
+def test_apply_does_not_change_limits_if_state_cannot_be_saved(engine, be, store, monkeypatch):
+    unit = be.add("apt-daily-upgrade.service")
+
+    def fail_save(state):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(store, "save_state", fail_save)
+    with pytest.raises(OSError, match="disk full"):
+        engine.apply_profile(lesson_profile())
+    assert be.units[unit] == UNLIMITED
+    assert be.sets() == []
+
+
+def test_revert_restores_unit_when_backend_loses_apply_reply(engine, be, monkeypatch):
+    unit = be.add("apt-daily-upgrade.service")
+    original_set = be.set_unit_limits
+
+    def set_then_lose_reply(ref, limits):
+        original_set(ref, limits)
+        raise BackendError("D-Bus yanıtı alınamadı")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(be, "set_unit_limits", set_then_lose_reply)
+        state = engine.apply_profile(lesson_profile())
+    assert state.failures[0].unit == unit
+    assert be.units[unit].cpu_percent == 30
+    assert engine.revert().restored == [unit]
+    assert be.units[unit] == UNLIMITED
+
+
+def test_revert_restores_unit_after_interruption_during_set(engine, be, monkeypatch):
+    unit = be.add("apt-daily-upgrade.service")
+    original_set = be.set_unit_limits
+
+    def set_then_interrupt(ref, limits):
+        original_set(ref, limits)
+        raise RuntimeError("interrupted")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(be, "set_unit_limits", set_then_interrupt)
+        with pytest.raises(RuntimeError, match="interrupted"):
+            engine.apply_profile(lesson_profile())
+    assert be.units[unit].cpu_percent == 30
+    assert engine.revert().restored == [unit]
+    assert be.units[unit] == UNLIMITED
 
 
 def test_corrupt_state_file_is_discarded_with_warning(store):

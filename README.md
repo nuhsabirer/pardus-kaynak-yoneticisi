@@ -29,7 +29,7 @@ kalkar. Sistemi kalıcı olarak değiştiren bir ayar yapılmaz.
   (Pardus 25'te varsayılan). Pardus 23'te temel işlevler desteklenir.
 - **Paketler** (.deb kurulumunda kendiliğinden gelir):
   ```sh
-  sudo apt install python3 python3-gi gir1.2-gtk-3.0 python3-psutil polkitd
+  sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-psutil polkitd
   # yalnızca testler için:
   sudo apt install python3-pytest stress-ng
   ```
@@ -223,3 +223,11 @@ Modüller arası sözleşme ve dosya sahiplikleri: [docs/API.md](docs/API.md).
 GPL-3.0-or-later. Kullanılan bileşenler: systemd (LGPL-2.1+), PyGObject/GTK 3 (LGPL-2.1+),
 psutil (BSD-3-Clause), polkit (LGPL-2.0+); test için stress-ng (GPL-2.0+). Bu bileşenlerin
 kodu depoya kopyalanmamıştır; kütüphane veya sistem arayüzü (D-Bus, dosya sistemi) olarak kullanılır.
+
+
+## İzleme ve gerçek ortam doğrulaması
+
+Canlı birim grafikleri, olay paneli ve süreçlerin CPU/RSS anlık görüntüsü ana arayüzdedir.
+Süreç penceresinde ölçüm zamanı gösterilir; Yenile ile yeni ölçüm alınır.
+[İzleme ve deney komutları](docs/rapor/izleme-ve-deneyler.md) ·
+[Pardus 25.2 ölçüm raporu ve sınırlamalar](docs/rapor/pardus-gercek-olcumler-2026-12-06.md).

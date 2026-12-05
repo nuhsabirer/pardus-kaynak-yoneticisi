@@ -1,0 +1,3 @@
+condition,metric,n,mean,stdev
+sınırsız,elapsed_seconds,5,1.4032966400000078,0.4068636248778237
+CPU-%30,elapsed_seconds,5,0.9945061669999632,0.2597553015744233

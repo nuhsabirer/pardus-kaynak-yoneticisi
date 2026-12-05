@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Protocol
 
 from kaynak_yoneticisi.errors import (
+    BackendError,
     InvalidLimitsError,
     KaynakError,
     UnitNotFoundError,
@@ -857,16 +858,23 @@ class ProfileEngine:
                         ref, "Birimin mevcut sınırı geri yüklenemeyecek bir değerde olduğu için "
                              "dokunulmadı: " + "; ".join(problems)))
                     continue
+                state.entries.append(AppliedEntry(ref, previous, rule.limits))
+                # Değişiklikten önce yaz: D-Bus çağrısından sonra kesilse bile geri alınabilir.
+                self.store.save_state(state)
                 try:
                     self.backend.set_unit_limits(ref, rule.limits)
                 except UnitNotFoundError:
                     state.missing.append(ref)
+                except BackendError as e:
+                    # D-Bus yanıtı kaybolmuş olabilir. Geri alma kaydını koru.
+                    state.failures.append(Failure(ref, str(e)))
                     continue
                 except KaynakError as e:
                     state.failures.append(Failure(ref, str(e)))
+                else:
                     continue
-                state.entries.append(AppliedEntry(ref, previous, rule.limits))
-                self.store.save_state(state)   # her birimden sonra: yarıda kalsa da geri alınabilir
+                state.entries.pop()
+                self.store.save_state(state)
 
             self.store.save_state(state)
             self.store.add_history("apply", profile.name, units=len(state.entries),

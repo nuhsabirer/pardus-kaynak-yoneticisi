@@ -1,0 +1,13 @@
+condition,metric,n,mean,stdev
+takas-kapalı,limit_bytes,5,134217728.0,0.0
+takas-kapalı,sampled_peak_bytes,5,40462745.6,53135472.807619706
+takas-kapalı,swap_peak_bytes,5,0.0,0.0
+takas-kapalı,max_delta,5,39.0,0.0
+takas-kapalı,oom_kill_delta,5,1.0,0.0
+takas-kapalı,worker_returncode,5,137.0,0.0
+takas-izinli,limit_bytes,5,134217728.0,0.0
+takas-izinli,sampled_peak_bytes,5,134206259.2,13707.837874734294
+takas-izinli,swap_peak_bytes,5,147616563.2,5147797.33031859
+takas-izinli,max_delta,5,612.4,4.277849927241488
+takas-izinli,oom_kill_delta,5,0.0,0.0
+takas-izinli,worker_returncode,5,0.0,0.0
