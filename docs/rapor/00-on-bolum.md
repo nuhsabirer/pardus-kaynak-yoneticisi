@@ -83,7 +83,7 @@ Kullandığımız bileşenlerin kodu depoya kopyalanmadı. Hepsi kütüphane ya 
 | Çalışan bir systemd birimine (en az bir sistem servisi ve bir kullanıcı birimi) çalışma anında sınır koyma ve kaldırma | ✅ Pardus 25.2'de arayüzden doğrulandı (cron.service, Firefox scope'u) |
 | En az iki hazır profil ve özel profil kaydetme / uygulama / geri alma | ✅ Ders Modu, Düşük RAM Modu; düzenleme, kopyalama, içe ve dışa aktarma |
 | Sınırın uygulandığını gösteren canlı CPU/RAM ölçümü ve olay gösterimi | Bölüm 6.3 |
-| Pardus 25 üzerinde .deb kurulumu, kurulum yönergeleri ve çalışan demo | Paketleme betiği ve README hazır; son birleşik sürümün temiz .deb kurulum kanıtı bekleniyor |
+| Pardus 25 üzerinde .deb kurulumu, kurulum yönergeleri ve çalışan demo | ✅ Son birleşik sürümle .deb kur–çalıştır–kaldır testi **22/22** (Bölüm 7.1; geliştirme sanal makinesinde, sıfırdan kurulmuş bir sistemde değil) |
 
 ## 4. Teknik yaklaşım
 

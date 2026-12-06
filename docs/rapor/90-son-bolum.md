@@ -48,7 +48,7 @@
 7. **Kullanılabilirlik bulguları.** Ciddiyeti 2 ve üstü olan B1, B2, B5, B7 ve B9 açık
    (Bölüm 7.3).
 
-8. **KTT CPU ölçüm sapması.** Bazı kısa pencerelerde kota hedefinden sapma var; son geçen test koşumu bunu çözülmüş saydırmaz (Bölüm 6.3). Son arayüz/kayıt sürümünün Pardus kontrolü bekleniyor.
+8. **KTT CPU ölçüm sapması.** KTT'nin VirtualBox ortamında bazı kısa pencerelerde kota hedefinden sapma görüldü; kök neden bulunmadı (Bölüm 6.3). Aynı son sürüm NYS'nin Hyper-V ortamında 15/15 ölçümde hedefin ±0,04 puanı içinde kaldı. Bu, sapmanın kodla değil o sanal makinenin zamanlamasıyla ilgili olabileceğini düşündürüyor, ama bu bir kanıt değil. Son sürümün otomatik testleri Hyper-V'de geçti; KTT'nin son arayüz eklemelerinin (Yenile, sütun düzeni, grafik boşlukları) gerçek GNOME oturumunda görsel kontrolü bekleniyor.
 
 **Öneriyle tamamlanan iş arasındaki farklar.**
 
