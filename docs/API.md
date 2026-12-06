@@ -1,7 +1,9 @@
-# Modüller Arası Sözleşme (API) — v0.1
+# Modüller Arası Sözleşme (API) — v1.0 (teslim sürümü, 7 Aralık 2026)
 
-Bu belge üç dilimin birbirini beklemeden paralel çalışabilmesi için ortak arayüzü tanımlar.
-Değişiklik gerekiyorsa önce bu belgeyi güncelleyip gruba haber verin; imzaları sessizce değiştirmeyin.
+Bu belge geliştirme başında üç dilimin birbirini beklemeden paralel çalışabilmesi için yazıldı;
+teslimde kodun son hâline göre güncellendi ve artık **mimarinin başvuru belgesidir**: hangi
+modülün ne yaptığı, kimin sorumluluğunda olduğu ve dilimlerin birbirini hangi fonksiyonlarla
+çağırdığı. Sonraki değişikliklerde önce bu belgeyi güncelleyin.
 
 ## Ortak kurallar
 
@@ -20,10 +22,10 @@ Değişiklik gerekiyorsa önce bu belgeyi güncelleyip gruba haber verin; imzala
 
 | Dosya | Sahip |
 |---|---|
-| `limits.py`, `errors.py`, `units.py`, `systemd_backend.py`, `cgroup_info.py`, `launcher.py`, `cli.py`, `ui/limit_dialogs.py`, `data/polkit/` | Nuh (NYS) |
-| `profiles.py`, `profile_cli.py`, `ui/profile_panel.py`, `data/profiles/`, `packaging/`, `scripts/profile_reboot_test.py` | Furkan (FY) |
-| `metrics.py`, `ui/main_window.py`, `ui/charts.py`, `scripts/experiments/` | Kayrahan (KTT) |
-| `__main__.py`, `README.md` | Ortak |
+| `limits.py`, `errors.py`, `units.py`, `systemd_backend.py`, `cgroup_info.py`, `launcher.py`, `cli.py`, `ui/limit_dialogs.py`, `ui/dev_window.py`, `data/polkit/`, `data/demo/`, `scripts/install-system-config.sh`, `scripts/cpu_accuracy.py`, `scripts/ui_smoke.py`, `scripts/deb_install_test.sh`, `scripts/demo_hazirla.sh` | Nuh (NYS) |
+| `profiles.py`, `profile_cli.py`, `ui/profile_panel.py`, `data/profiles/`, `packaging/`, `scripts/profile_reboot_test.py`, `scripts/profile_ui_smoke.py` | Furkan (FY) |
+| `metrics.py`, `chart_history.py`, `ui/main_window.py`, `ui/charts.py`, `scripts/experiments/` | Kayrahan (KTT) |
+| `__main__.py`, `ui/app.py`, `README.md`, `docs/rapor/` (ortak bölümler), `scripts/build_report.py`, `scripts/teslim_paketi.sh` | Ortak |
 
 ---
 
@@ -119,7 +121,7 @@ def run_async(func, *args, on_done=None, on_error=None) -> None
     # func'u ayrı iş parçacığında çalıştırır; sonucu GLib.idle_add ile ana döngüye geri verir.
 ```
 
-## 4. `cgroup_info.py` — Ortam algılama (NYS) — **YAZILDI, testli**
+## 4. `cgroup_info.py` — Ortam algılama (NYS) — **HAZIR, testli**
 
 ```python
 @dataclass(frozen=True)
@@ -153,8 +155,10 @@ def start_limited(argv: list[str], limits: Limits) -> LaunchedProgram
 
 ## 6. Arayüz bağlantı noktaları
 
-`ui/app.py` `ui/main_window.py` varsa `MainWindow(application=app)` açar; yoksa geçici
-`ui/dev_window.py` (sade birim listesi + iki pencere) açılır. Pencereler kendi `show_all()`
+`ui/app.py`, `MainWindow(application=app)` açar. `MainWindow` (KTT), NYS'nin `DevWindow` sınıfından
+türetilir: birim listesi, arama, "Programı sınırlı başlat", "Profiller" ve "Sınır ayarla" düğmeleri
+`DevWindow`'dan gelir; `MainWindow` canlı grafikleri, olay satırını ve "Süreçler" penceresini ekler.
+`main_window.py` yoksa uygulama yalnızca `DevWindow` ile de çalışır. Pencereler kendi `show_all()`
 çağrılarını yapar ve kapanınca kendilerini yok eder; çağıran yalnızca oluşturur.
 
 ```python
@@ -165,16 +169,18 @@ class SetLimitDialog(Gtk.Dialog):        # "Sınır ayarla"
     def __init__(self, parent: Gtk.Window, unit: UnitRef, on_applied: Callable[[UnitRef, Limits], None] | None = None)
 
 # FY — ui/profile_panel.py — HAZIR
-class ProfilePanel(Gtk.Box):             # Ana pencerede bir sekme/kenar paneli olarak gömülür
+class ProfilePanel(Gtk.Box):             # profil listesi, düzenleme, uygula / geri al (ProfileWindow içinde)
     def __init__(self, parent_window: Gtk.Window, engine: ProfileEngine | None = None)
-class ProfileWindow(Gtk.Window):         # paneli ayrı pencerede açar (dev_window'daki "Profiller" düğmesi)
+class ProfileWindow(Gtk.Window):         # ana penceredeki "Profiller" düğmesiyle açılan pencere
     def __init__(self, parent: Gtk.Window | None = None)
 
-# KTT — ui/main_window.py
-class MainWindow(Gtk.ApplicationWindow):
-    # Süreç/birim listesinde seçim → "Sınır ayarla" düğmesi SetLimitDialog(self, unit) açar
-    # Araç çubuğu → "Programı sınırlı başlat" düğmesi LaunchDialog(self) açar
-    # ProfilePanel'i gömer
+# NYS — ui/dev_window.py — HAZIR
+class DevWindow(Gtk.ApplicationWindow):  # birim listesi + arama; LaunchDialog, SetLimitDialog, ProfileWindow açar
+    def __init__(self, application: Gtk.Application)
+
+# KTT — ui/main_window.py, ui/charts.py — HAZIR
+class MainWindow(DevWindow):             # + canlı CPU/bellek grafikleri (UsageChart), olay satırı, "Süreçler" penceresi
+    def __init__(self, application: Gtk.Application)
 ```
 
 ## 7. `profiles.py` — Profil motoru (FY) — **HAZIR, birim testli** (tests/unit/test_profiles.py)
@@ -225,11 +231,22 @@ class ProfileEngine(store=None, backend=None)               # backend: list_unit
 Tüm `apply_profile` / `revert` çağrıları engelleyicidir (polkit) → arayüzden `run_async` ile.
 Profil komut satırı: `python3 -m kaynak_yoneticisi profil ...` (`profile_cli.py`).
 
-## 8. Ölçüm modülü (KTT) — beklenen asgari arayüz
+## 8. `metrics.py` — Ölçüm modülü (KTT) — **HAZIR** (tests/unit/test_metrics.py)
 
 ```python
-def read_cgroup_stats(cgroup_path: str) -> CgroupStats   # cpu.stat usage_usec, nr_throttled; memory.current; memory.events (high, max, oom_kill)
-def cpu_percent_between(a: CgroupStats, b: CgroupStats) -> float  # tek çekirdeğe göre yüzde
+@dataclass(frozen=True)
+class CgroupStats:
+    timestamp: float                 # time.monotonic()
+    usage_usec: int                  # cpu.stat
+    nr_throttled: int | None         # cpu.stat (cpu denetleyicisi kapalıysa None)
+    memory_current: int | None       # memory.current
+    high: int | None; max: int | None; oom_kill: int | None   # memory.events
+    identity: tuple[int, int] | None # cgroup dizininin kimliği; değişirse örnek çifti reddedilir
+
+def read_cgroup_stats(cgroup_path: str) -> CgroupStats
+def cpu_percent_between(a: CgroupStats, b: CgroupStats) -> float  # tek çekirdeğe göre yüzde; tutarsız çiftte ValueError
 ```
 
-CPU doğruluk testi (NYS) bu iki fonksiyonu kullanır; hazır değilse kendi küçük okuyucusunu kullanıp sonra geçer.
+`chart_history.py` grafik geçmişini gerçek zaman ekseninde tutar. Deneyler: `scripts/experiments/`
+(`measure.py`, `plot_results.py`). NYS'nin CPU doğruluk deneyi (`scripts/cpu_accuracy.py`) bağımsız
+bir okuyucu kullanır; böylece iki ölçüm yolu birbirini çapraz denetler.

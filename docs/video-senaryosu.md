@@ -1,72 +1,234 @@
-# Demo videosu senaryosu (8–10 dk)
+# Demo videosu — senaryo ve konuşma metinleri (yaklaşık 9 dk)
 
 Aşama 2 belgesindeki şartlar:
 - video 8–10 dakika olmalı,
+- yazılım çalışırken gösterilmeli; yalnızca slaytlardan oluşmamalı,
 - gerçek bir kullanım senaryosu üzerinden anlatılmalı,
-- yalnızca slayttan oluşmamalı,
-- her üye kendi dilimini anlatmalı.
+- projenin temel işlevlerini ve katkısını göstermeli.
 
-Bu senaryo aynı zamanda **canlı demo aksarsa kullanılacak yedek** olarak da hazırlandı (hocanın
-geri bildiriminin son maddesi).
+Önerimizde de "her üye kendi dilimini anlatır" dedik. Bu yüzden üç kişi konuşuyor; ekranı tek kişi
+(NYS) yönetiyor. Bu senaryo, canlı demo aksarsa kullanılacak **yedek** olarak da hazırlandı.
 
-## Çekimden önce (bir kez, yaklaşık 10 dk)
+Konuşma metinleri yaklaşık 120 kelime/dakika hızına göre yazıldı. Ezberlemeye gerek yok; kendi
+cümlelerinizle söyleyin, ama **sayıları ve iddiaları değiştirmeyin**: hepsi raporda ve
+`docs/results/` altında.
 
-1. **Pardus sanal makinesinin çözünürlüğünü yükselt** (makine kapalıyken, Windows PowerShell'de):
+---
+
+## 1. Çekimden önce (yaklaşık 15 dk, NYS)
+
+1. **Çözünürlük** (sanal makine kapalıyken, Windows PowerShell):
    `Set-VMVideo -VMName Pardus25-Test -HorizontalResolution 1600 -VerticalResolution 900 -ResolutionType Single`
-2. Makineyi aç ve **masaüstünde oturum aç.** Polkit kuralı yerel ve etkin oturum istiyor.
-3. Terminal aç (yazı tipini büyüt: Ctrl + "+") ve proje klasörüne geç: `cd ~/pky`
-4. Açık kalması gerekenler:
-   - **Sistem İzleyici** (GNOME System Monitor), "Süreçler" sekmesinde, CPU'ya göre sıralı,
-   - Firefox'ta YouTube'da bir ders videosu (720p),
-   - Kaynak Yöneticisi: `python3 -m kaynak_yoneticisi`.
-5. Demo yükünü başlat: `scripts/demo_hazirla.sh baslat`. Parola bir kez sorulur. Komut,
-   arka planda bütün çekirdekleri dolduran bir "güncelleme" servisi başlatır ve "Ders Modu (demo)"
-   profilini içe aktarır.
-6. **Kayıt:**
-   - Windows'ta **OBS Studio**, "Pencere Yakalama" ile vmconnect penceresini yakala.
-   - Ya da Pardus içinde GNOME'un ekran kaydedicisi: Ctrl + Alt + Shift + R ile başlat, aynı
-     tuşlarla durdur.
-   - Ses: her üye kendi bölümünü kendi mikrofonuyla ayrıca kaydedebilir; kurguda birleştirilir.
+2. Sanal makineyi aç ve **masaüstünde oturum aç**. Polkit kuralı yerel ve etkin oturum istiyor.
+3. Terminali aç, yazı tipini büyüt (Ctrl + "+" birkaç kez), proje klasörüne geç: `cd ~/pky`
+4. Demo yükünü başlat (parola bir kez sorulur):
+   `scripts/demo_hazirla.sh baslat` → `scripts/demo_hazirla.sh durum` %200 civarını göstermeli.
+5. **Firefox kapalı** olmalı (açıksa kapat).
+6. Kaynak Yöneticisi'ni aç: `python3 -m kaynak_yoneticisi`. Pencereyi ekranın sol yarısına,
+   terminali sağ yarısına yerleştir.
+7. Prova: Sistem servisleri → `pky-demo` ara → seç → grafik çiziliyor mu?
+8. Ses ve kayıt hazır mı? (Bölüm 2)
 
-## Akış
+## 2. Kayıt yöntemi
 
-| Süre | Kim | Ekranda | Anlatılacak ana noktalar |
-|---|---|---|---|
-| 0:00–0:45 | NYS | Masaüstü, Kaynak Yöneticisi penceresi | Takımı tanıtın. Problem: okuldaki makinede arka planda başlayan güncelleme dersi aksatıyor. Çekirdek bunu cgroup v2 ile sınırlayabilir, ama terminal bilgisi gerekir; bizim aracımız bu yeteneği bir arayüze taşıyor |
-| 0:45–1:30 | NYS | Sistem İzleyici: `stress-ng` %100+ CPU; YouTube videosu takılıyor | **Sınırsız durum.** "Arka planda bir güncelleme çalışıyor; demoda bunu stress-ng ile benzetiyoruz, gerçek güncelleme ne zaman başlayacağı belli olmayan bir iş." Terminalde `scripts/demo_hazirla.sh durum` → %200 |
-| 1:30–3:30 | NYS | **Sınır ayarla:** Sistem servisleri → `pky-demo-guncelleme.service` → CPU 30 → Uygula → onay. Parola **sorulmuyor** | Arka planda olanlar: systemd'nin D-Bus API'si (`SetUnitProperties`, runtime). polkit kuralı yalnızca "sınır koyma"ya izin veriyor. Terminalde `durum` → **%30**, `cpu.max = 30000 100000`. Sistem İzleyici'de düşüşü gösterin. Kanıt: `systemctl restart cron` → reddedilir. Sınırı kaldırın (Sınırları kaldır) |
-| 3:30–4:30 | NYS | **Programı sınırlı başlat:** `stress-ng --cpu 2` → CPU 50, bellek 256 → Başlat | Program kendi scope'unda başlıyor; trambolin sayesinde ilk komuttan itibaren sınırlı. Terminalde `systemctl --user status "pky-*"` (CGroup ağacında bütün alt süreçler görünür). Sınır ayarla penceresinde OOM uyarısını gösterin (üst sınırı kullanımın altına çekin, sonra İptal) |
-| 4:30–6:30 | FY | **Profiller:** "Ders Modu (demo)" → kurallar → Uygula → önizleme ve onay → üst şerit "Etkin profil"; `durum` → %30; video akıcı. **Geri al** → %200 | Profil motoru: eşleme (tam ad / desen / uygulama adı), önceki değerin saklanması, tek tıkla geri alma, aynı anda tek profil. Profil düzenleme penceresini kısaca açın. Yeniden başlatma testinin sonucu (`docs/results/profile_reboot.txt`, 13/13) |
-| 6:30–7:45 | KTT | *Ana pencere ve canlı grafik (dilim tamamlanırsa)* | Ölçüm modülü: `cpu.stat`, `memory.events`; sınır uygulanınca grafikteki düşüş; OOM/kısıtlama olayları |
-| (6:30–7:45, KTT dilimi yoksa) | NYS | Terminal: `pytest tests/integration -k memory -v`; `scripts/demo_hazirla.sh durum` | **Bellek sınırı:** 400 MiB yazmaya çalışan süreç 128 MiB sınırda yalnızca kendi grubunda öldürülüyor; yumuşak sınır açıkken öldürülmüyor, yavaşlatılıyor. Sistem donmuyor |
-| 7:45–8:45 | Hepsi | Terminal: `python3 -m pytest` (145 geçti); rapordaki CPU doğruluk tablosu | Test sonuçları: CPU %30/50/70 × 5 tekrarda sapma ≤ 0,09 puan; 22 entegrasyon testi; yetki testleri. Ölçüm sınırlılıkları: sanal makine, yapay yük |
-| 8:45–9:30 | NYS | Rapor / README | Kısıtlar (Xfce, oturumu yeniden açma, Pardus 23 denenmedi) ve gelecek iyileştirmeler. Kapanış |
+- **Ortak çağrı:** Discord ya da Google Meet'te buluşun. Sanal makine penceresini NYS kaydeder.
+- **OBS Studio** (Windows, obsproject.com):
+  - Kaynaklar: "Pencere Yakalama" → *Pardus25-Test on localhost – Virtual Machine Connection*,
+  - "Ses Çıkışı Yakalama" (çağrıdaki arkadaşların sesi),
+  - "Ses Girişi Yakalama" (NYS'nin mikrofonu).
+  - Çıktı: 1080p, MP4.
+- Her bölümü ayrı kaydedin. Hata olursa yalnızca o bölümü yeniden çekersiniz; parçaları sonda
+  birleştirirsiniz (OBS ya da herhangi bir basit düzenleyici).
+- Konuşan kişi ekranı yöneten NYS'ye "şimdi Profiller'e tıkla" gibi yönlendirme yapabilir; bu
+  cümleler kurguda kesilebilir.
 
-## Çekimden sonra
+---
+
+## 3. Akış ve konuşma metinleri
+
+### Bölüm A — Giriş (0:00–0:50) · **Nuh**
+
+**Ekranda:** Pardus masaüstü; Kaynak Yöneticisi ana penceresi açık.
+
+> Merhaba, biz BİL 461 dersinden Nuh Yusuf Sabırer, Furkan Yılmaz ve Kayrahan Toprak Tosun.
+> Projemiz Pardus Kaynak Yöneticisi.
+>
+> Pardus okullarda, etkileşimli tahtalarda ve eski bilgisayarlarda çok kullanılıyor. Bu
+> makinelerde tek bir uygulama ya da arka planda başlayan bir paket güncellemesi işlemcinin
+> tamamını kaplayabiliyor ve ders aksıyor. Linux çekirdeği bunu cgroup v2 ile sınırlayabiliyor;
+> systemd de bu yeteneği sunuyor. Ama bunun için terminal komutları ve çekirdek bilgisi gerekiyor.
+>
+> Biz bu yeteneği grafik bir araca taşıdık: bir programı sınırlı başlatabiliyor, çalışan bir
+> servise sınır koyabiliyor, hazır profilleri tek tıkla uygulayıp tek tıkla geri alabiliyorsunuz.
+> Şimdi bunu gerçek bir senaryoyla göstereceğiz.
+
+### Bölüm B — Sorun: sınırsız durum (0:50–1:40) · **Nuh**
+
+**Ekranda:**
+1. Ana pencere → açılır menüden **Sistem servisleri** → arama: `pky-demo` →
+   `pky-demo-guncelleme.service` satırını seç. Alttaki CPU grafiği %200 civarında çiziliyor.
+2. Terminalde: `scripts/demo_hazirla.sh durum`
+
+> Senaryomuz şu: öğretmen derste, arka planda bir paket güncellemesi başlıyor. Gerçek
+> güncelleme ne zaman başlayacağı belli olmayan ve internete bağlı bir iş olduğu için, demoda onu
+> stress-ng ile çalışan bir sistem servisiyle benzetiyoruz.
+>
+> Ana pencerede bu servisi seçtim. Alttaki grafik servisin canlı CPU kullanımını gösteriyor:
+> yüzde iki yüz civarında. Bizim ölçeğimizde yüzde yüz bir çekirdeğin tamamı demek; yani bu
+> servis makinenin iki çekirdeğini de tamamen kaplamış. Terminaldeki ölçüm de aynı şeyi
+> söylüyor, ve çekirdekteki cpu.max dosyasında şu an "max" yazıyor: hiçbir sınır yok.
+
+### Bölüm C — Çalışan servise sınır koymak (1:40–3:30) · **Nuh**
+
+**Ekranda:**
+1. Servis seçiliyken **Sınır ayarla** → pencere mevcut değerleri gösteriyor (işaretsiz).
+2. **CPU kullanımını sınırla** işaretle → `30`. Bellek kutusuna dokunma.
+3. **Uygula** → onay penceresini göster → **Uygula**. *Parola sorulmuyor.*
+4. Ana penceredeki grafik %30'a iniyor; olay satırında "CPU kısıtlama +…" artıyor.
+5. Terminalde: `scripts/demo_hazirla.sh durum` → `cpu.max: 30000 100000`
+6. Terminalde: `systemctl restart cron` → GNOME parola penceresi açılıyor → **İptal**.
+7. Servisi yine seçili tutarak **Sınır ayarla** → **Sınırları kaldır** → onay. Grafik yeniden
+   yükseliyor. (Furkan'ın bölümü sınırsız durumdan başlasın diye.)
+
+> Benim dilimim sınırın kendisini uygulamak. Servisi seçip "Sınır ayarla" diyorum. Pencere
+> servisin şu anki değerlerini systemd'den okuyor; şu an sınır yok. CPU'yu yüzde otuzla
+> sınırlıyorum ve uyguluyorum. Sistem servisi olduğu için önce bir onay soruyor.
+>
+> Dikkat ederseniz yönetici parolası sorulmadı. Bunu bir polkit kuralıyla sağladık: kaynak
+> yöneticisi grubundaki kullanıcı, makinenin başındaysa servislere parolasız sınır koyabiliyor.
+>
+> Grafik yüzde otuza indi; olay satırında da çekirdeğin servisi kısıtladığı sayılıyor. Terminalde
+> cpu.max dosyasına bakıyorum: "30000 100000". Yani çekirdek her yüz milisaniyenin yalnızca otuz
+> milisaniyesinde bu servise işlemci veriyor.
+>
+> Arka planda olan şu: uygulama systemd'nin D-Bus arayüzündeki SetUnitProperties yöntemini,
+> "yalnızca çalışma anında" seçeneğiyle çağırıyor. Değişiklik kalıcı değil; bilgisayar yeniden
+> başlatılınca kendiliğinden kalkıyor.
+>
+> Bu yetki bilerek dar tutuldu. Aynı kullanıcı servisi yeniden başlatmak istediğinde, gördüğünüz
+> gibi parola soruluyor. Kural yalnızca "özellik değiştirme" işlemine izin veriyor. İptal ediyorum
+> ve sınırı kaldırıyorum.
+
+### Bölüm D — Programı sınırlı başlatmak (3:30–4:30) · **Nuh**
+
+**Ekranda:**
+1. **Programı sınırlı başlat** → listeden **Firefox ESR** → CPU `50`, bellek `1024` → **Başlat**.
+2. Firefox açılınca terminalde: `systemctl --user status "pky-firefox*"` → CGroup ağacı.
+3. Ana pencere → **Uygulamalar ve kullanıcı servisleri** → `pky-firefox` ara → seç →
+   **Sınır ayarla** → bellek değerini `256`'ya indir → **kırmızı OOM uyarısı** → **İptal**.
+
+> İkinci işlev, bir programı baştan sınırlı başlatmak. Firefox'u seçiyorum: yüzde elli CPU,
+> bir gigabayt bellek.
+>
+> Burada çözmemiz gereken bir yarış durumu vardı: programı önce başlatıp sonra sınırın içine
+> taşısaydık, bu arada açtığı alt süreçler dışarıda kalabilirdi. Bu yüzden önce küçük bir
+> "trambolin" süreci başlatıyoruz; systemd onu yeni birimin içine aldıktan sonra trambolin asıl
+> programa dönüşüyor. Terminalde görüldüğü gibi Firefox'un bütün süreçleri, sekme süreçleri dahil,
+> aynı birimin içinde; Pardus'taki denememizde on bir sürecin on biri de içerideydi.
+>
+> Bir güvenlik önlemi daha göstereyim: pencere Firefox'un şu anki bellek kullanımını gösteriyor
+> *(pencerede yazan değeri okuyun; denememizde 700 MiB civarıydı)*. Sınırı bunun altına, iki yüz
+> elli altı megabayta indirmeye çalışırsam pencere, süreçlerin kapatılabileceği konusunda kırmızı
+> bir uyarı veriyor. Bu yüzden vazgeçiyorum.
+
+### Bölüm E — Profiller: Ders Modu (4:30–6:30) · **Furkan**
+
+**Ekranda:**
+1. Ana pencere → **Profiller** → listeden **Ders Modu (demo)** → sağda kurallar görünüyor.
+2. **Uygula** → önizleme/onay → onayla → üst şeritte "Etkin profil: Ders Modu (demo)".
+3. Ana pencereye dön → Sistem servisleri → `pky-demo-guncelleme.service` → grafik %30'a iniyor.
+4. Profiller penceresinde **Geri al** → grafik yeniden %200'e çıkıyor.
+5. Bir profili seç → **Düzenle** → bir kuralı açıp "Kural düzenle" penceresini göster → **İptal**.
+6. (İsteğe bağlı) Terminalde: `tail -12 docs/results/profile_reboot.txt`
+
+> Benim dilimim profil sistemi. Öğretmenin her derste tek tek servis seçmesini beklemiyoruz;
+> "Ders Modu" gibi adlandırılmış bir kural kümesini tek tıkla uyguluyor.
+>
+> Ders Modu, paket güncelleme servislerini ve dosya dizinleyicilerini sınırlıyor. Demoda buna
+> benzetilmiş güncelleme servisimizi de ekledik. "Uygula" dediğimde önce profilin şu an hangi
+> birimlere hangi sınırı koyacağı listeleniyor; kullanıcı neye onay verdiğini görüyor.
+>
+> Uygulandı. Üstte etkin profil görünüyor, grafikte de güncelleme servisi yüzde otuza indi.
+>
+> Profil uygulanırken her birimin önceki değeri diske kaydediliyor. Bu sayede "Geri al" düğmesi
+> tek tıkla her şeyi profilden önceki hâline döndürüyor; grafik yeniden yükseldi. Aynı anda tek
+> profil etkin olabiliyor; yeni bir profil uygulanırsa önce eskisi geri alınıyor.
+>
+> Bilerek verdiğimiz bir karar da şu: paket yöneticisine kesin bellek sınırı koymuyoruz, yalnızca
+> yumuşak sınır koyuyoruz. Kesin sınır aşılırsa çekirdek süreci öldürür; bu da yarıda kalmış bir
+> güncelleme ve bozuk paketler demek.
+>
+> Kullanıcı kendi profilini de oluşturabiliyor: birim adlarını ya da "firefox" gibi uygulama
+> adlarını yazıyor, sınırı aynı pencereden seçiyor.
+>
+> Kalıcılığı yeniden başlatma dahil test ettik: profil kaydedildi, uygulandı, bilgisayar
+> yeniden başlatıldı. Sınırlar kendiliğinden kalktı, profil dosyası korundu; yeniden uygulayıp
+> geri aldığımızda değerler başlangıçtaki değerlere eşitti. On üç denetimin on üçü geçti.
+
+### Bölüm F — İzleme ve ölçüm (6:30–8:00) · **Kayrahan**
+
+**Ekranda:**
+1. Ana pencerede `pky-demo-guncelleme.service` seçili; CPU ve Bellek grafikleri, olay satırı.
+2. **Süreçler** → arama: `stress` → CPU (%) ve RSS (MiB) sütunları → **Yenile**.
+3. Terminalde: `xdg-open docs/results/pardus-2026-12-06/figures/memory.png`
+4. Terminalde: `xdg-open docs/results/pardus-2026-12-06/figures/response.png`
+
+> Benim dilimim izleme ve ölçüm: sınırın gerçekten uygulandığını görünür kılmak.
+>
+> Ana penceredeki grafikler, seçilen birimin cgroup sayaçlarından yaklaşık her saniye okunuyor.
+> CPU yüzdesi, çekirdeğin tuttuğu işlemci süresinin iki ölçüm arasındaki farkından hesaplanıyor.
+> Değerleri kotaya kırpmıyoruz; sapma olursa grafikte görünür. Olay satırı çekirdeğin
+> kısıtlamalarını, bellek baskısını ve OOM sonlandırmalarını sayıyor.
+>
+> "Süreçler" penceresi her sürecin CPU ve bellek kullanımını ve hangi birimde olduğunu gösteriyor.
+> Bu canlı bir akış değil, ölçüm saatiyle birlikte alınmış bir anlık görüntü; "Yenile" ile yeni
+> ölçüm alınıyor.
+>
+> İki deney yaptık. Birincisi bellek: 128 megabayt sınırlı bir gruba 256 megabayt yazan bir
+> süreç koyduk. Takas kapalıyken beş denemenin beşinde süreç OOM ile sonlandırıldı. Takasa izin
+> verildiğinde beşinde de iş tamamlandı, fazlası takasa yazıldı.
+>
+> İkincisi yanıt süresi: arka planda yük varken ön planda bir dosya sıkıştırdık. Arka plan yüzde
+> otuzla sınırlandığında ortalama süre 1,40 saniyeden 0,99 saniyeye indi. Beş tekrarın dördünde
+> iyileşme vardı, birinde yoktu. Bu sonuç bizim sanal makinemize ait; genel bir hızlanma iddiası
+> olarak sunmuyoruz.
+
+### Bölüm G — Testler, kısıtlar ve kapanış (8:00–9:20) · **Nuh**
+
+**Ekranda:**
+1. Terminalde: `python3 -m pytest -q` → "173 passed".
+2. Terminalde: `tail -6 docs/results/cpu_accuracy_son_surum.txt` → doğruluk tablosu.
+3. Son olarak README ya da teknik raporun ilk sayfası.
+
+> Projeyi Pardus 25.2 üzerinde test ettik: 173 birim testi ve gerçek systemd ile çalışan 23
+> entegrasyon testi geçiyor. Önerimizdeki CPU doğruluk ölçütü hedefin artı eksi yüzde onuydu.
+> Yüzde otuz, elli ve yetmiş hedeflerini beşer kez ölçtük; en büyük sapma 0,04 puan oldu.
+> .deb paketini kurup çalıştırıp kaldıran testimiz de geçti.
+>
+> Kısıtlarımızı da açıkça yazdık:
+> - Çalışan tek bir uygulamaya sınır koymak GNOME'da çalışıyor; Xfce bütün uygulamaları tek
+>   oturum biriminde çalıştırdığı için orada bu mümkün değil.
+> - Kullanıcı gruba eklendikten sonra oturumu yeniden açmalı.
+> - Pardus 23'te ve gerçek eski donanımda test etmedik; ölçümler sanal makinelere ait.
+>
+> Kurulum, test komutları ve bütün ham ölçümler teslim paketinde. İzlediğiniz için teşekkür ederiz.
+
+---
+
+## 4. Çekimden sonra
 
 - `scripts/demo_hazirla.sh durdur`
-- Videoyu YouTube'a **Liste dışı (Unlisted)** olarak yükle (değerlendirme süresince erişilebilir
-  olmalı). Bağlantıyı teslim klasöründeki `VIDEO_LINK.txt` dosyasına yaz.
+- Parçaları birleştirin; toplam süre 8–10 dakika arasında olmalı.
+- YouTube'a **Liste dışı (Unlisted)** olarak yükleyin. Değerlendirme süresince bağlantı açık kalmalı.
+- Bağlantıyı depo kökündeki `VIDEO_LINK.txt` dosyasına yazın, sonra `scripts/teslim_paketi.sh`
+  betiğini çalıştırın.
 
-## Canlı demo için yedek plan
+## 5. Canlı demo için yedek plan
 
-1. **Ders Modu'nda polkit parola soruyorsa:** Oturum, gruba eklenmeden önce açılmış.
-   Oturumu kapatıp yeniden açın.
-2. **Uygulama açılmıyorsa:** Aynı akışı komut satırıyla gösterin:
+1. **Parola soruluyorsa:** Oturum, gruba eklenmeden önce açılmış. Oturumu kapatıp yeniden açın;
+   olmazsa makineyi yeniden başlatın.
+2. **Arayüz açılmıyorsa:** Aynı akışı komut satırıyla gösterin:
    - `python3 -m kaynak_yoneticisi cli set pky-demo-guncelleme.service --cpu 30`
    - `python3 -m kaynak_yoneticisi profil uygula "Ders Modu (demo)"`
    - `python3 -m kaynak_yoneticisi profil geri-al`
 3. **Hiçbiri çalışmıyorsa:** Bu videoyu oynatın.
-
-
-## KTT izleme ve deney anlatımı (çekim taslağı)
-
-Bu bölüm henüz çekilmiş video veya son sürüm Pardus onayı değildir. Yaklaşık 90 saniye:
-
-1. Bir test birimini seçip CPU/bellek grafiklerini ve kısıtlama olaylarını göster. CPU yüzde 100 bir çekirdektir; grafik değerleri kotaya kırpılmaz.
-2. Test profilini uygula, systemctl ile yüzde 30/128 MiB değerlerini göster; geri alıp önceki değerlerin döndüğünü doğrula.
-3. Süreç listesindeki CPU/RSS sütunlarını ve ölçüm zamanını göster; Yenile ile yeni örnek al. Bunun anlık görüntü olduğunu belirt.
-4. Bellek grafiğini aç: takas kapalı beş tekrarın beşinde OOM, takas izinli beşinde başarılı bitiş. Hızlı OOM sırasında örneklenen RAM tepesinin gerçek tepe olmadığını söyle.
-5. Yanıt süresi grafiğini aç: ortalama 1,403 saniyeden 0,995 saniyeye indi; beş tekrarın dördü iyileşti. Bunun bu VM deneyine ait olduğunu ve CPU sapmasının araştırılmaya devam ettiğini belirt.
-
-Grafikler: `docs/results/pardus-2026-12-06/figures/`. Son kaynak sürümünün Pardus testi çekimden önce yapılmalıdır.
