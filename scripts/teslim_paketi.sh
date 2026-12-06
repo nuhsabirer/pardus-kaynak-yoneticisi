@@ -33,13 +33,13 @@ echo "== 2/4 kaynak kod"
 mkdir -p "$PKG/source_code"
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     git diff --quiet HEAD -- || warn "commit'lenmemiş değişiklikler var; pakete yalnızca HEAD girer"
-    git archive --format=tar HEAD | tar -x -C "$PKG/source_code"
+    git archive --format=tar HEAD | tar -x -m -C "$PKG/source_code"
     echo "  sürüm: $(git rev-parse --short HEAD)"
 else
     # git deposu değilse çalışma ağacı (derleme çıktıları ve önbellekler hariç)
     tar --exclude=./.git --exclude=./build --exclude=./dist --exclude='*/__pycache__' \
         --exclude='./.pytest_cache' --exclude='*.pyc' --exclude='*.deb' -cf - . \
-        | tar -x -C "$PKG/source_code"
+        | tar -x -m -C "$PKG/source_code"
 fi
 
 echo "== 3/4 README, rapor, video bağlantısı"
