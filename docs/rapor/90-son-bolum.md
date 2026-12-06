@@ -119,5 +119,10 @@ Projenin kendi kodu GPL-3.0-or-later ile lisanslandı; lisans metni `LICENSE` do
   Bütün kod Pardus 25.2 üzerinde çalıştırılıp test edildi. Raporlanan sayıların hepsi kendi
   deneylerimizin ham çıktılarından (`docs/results/`) alındı. Tasarım kararlarını ve sonuçları
   NYS inceledi ve onayladı; her kararı sözlü sunumda açıklayabilecek durumda.
-- **FY:** *[FY dolduracak: hangi araç, hangi amaçla.]*
+- **FY:** Profil sistemi diliminin kodu (`profiles.py`, `profile_cli.py`, `ui/profile_panel.py`),
+  testleri, .deb paketleme dosyaları ve rapor bölümü (6.2) büyük ölçüde Anthropic'in Claude
+  yapay zekâ asistanıyla üretildi. FY, çıktıları Pardus 25.2 sanal makinesinde çalıştırarak
+  doğruladı: birim ve entegrasyon testleri, arayüz duman testi, yeniden başlatma dahil kalıcılık
+  testi (sonuçlar Bölüm 6.2'de ve `docs/results/profile_reboot.txt` dosyasında). Yapılan işin
+  ayrıntılı açıklaması birleştirme isteğinde (PR #1) yer alıyor.
 - **KTT:** OpenAI ChatGPT/Codex; cgroup/systemd kavramlarının açıklanması, izleme ve deney kodunun geliştirilmesi, kod inceleme, hata ayıklama, test tasarımı, grafik üretimi ve rapor taslağında kullanıldı. Pardus komutları KTT tarafından çalıştırıldı; gerçek terminal çıktıları ve ekran görüntüleri asistanla paylaşıldı. CSV'ler bu gerçek çıktılardan kaydedildi; ölçüm sonuçları üretilmedi veya değiştirilmedi. SIGILL, OOM ölçüm düzeneği hatası ve CPU sapmaları rapora alındı. Son arayüz/kayıt değişiklikleri Windows birim testlerinden geçti; Pardus tekrar doğrulaması bekleniyor. Yapay zekâ katkısı yalnızca kod iskeletiyle sınırlı değildi; bu kapsam açıkça beyan edilir.
