@@ -1,0 +1,41 @@
+# .deb kurulum testi — 2026-12-06 21:00 (NYS, Hyper-V sanal makinesi)
+#
+# Ortam: Pardus 25.2 geliştirme sanal makinesi (sıfırdan kurulmuş değil). Kaynaktan kurulumun
+# izleri (polkit kuralı, grup) silindikten sonra yapıldı; python3-psutil ve python3-gi-cairo gibi
+# bağımlılıklar önceden yüklüydü. Sürüm: origin/codex/pardus-izleme-dogrulama 2343e97.
+# Test sonrasında sanal makine test öncesi checkpoint'e geri döndürüldü.
+
+== ortam: Pardus GNU/Linux 25 (yirmibes), 6.12.118+deb13-amd64, systemd 257 (257.13-1~deb13u1)
+== sürüm: 2343e97
+== 1. kaynaktan kurulumun izlerini sil
+  [TAMAM] polkit kuralı /etc altında yok
+  [TAMAM] kaynakyoneticisi grubu yok
+  [TAMAM] paket kurulu değil
+== 2. paketi derle
+  [TAMAM] build-deb.sh
+  paket: dist/pardus-kaynak-yoneticisi_0.1.0_all.deb (49496 bayt)
+  bağımlılıklar: python3 (>= 3.11), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, python3-psutil, systemd, polkitd | policykit-1
+== 3. kur (README'deki komutla)
+  [TAMAM] apt install ./paket.deb
+  [TAMAM] dpkg durumu: install ok installed
+  [TAMAM] başlatıcı /usr/bin/pardus-kaynak-yoneticisi
+  [TAMAM] Python paketi dist-packages altında
+  [TAMAM] polkit kuralı /usr/share/polkit-1/rules.d altında
+  [TAMAM] kaynakyoneticisi grubu oluşturuldu
+  [TAMAM] masaüstü girdisi
+  [TAMAM] masaüstü girdisi geçerli
+  [TAMAM] hazır profiller /usr/share altında
+  [TAMAM] Pardus 25'te delegasyon drop-in'i yazılmadı
+== 4. kurulu paketle çalıştır (kaynak klasörünün dışından)
+  [TAMAM] cli status
+  [TAMAM] cli run: program cpu.max=30000 100000 altında çalıştı
+  [TAMAM] profil liste (hazır profiller okunuyor)
+  [TAMAM] arayüz modülleri yükleniyor (GTK)
+  [TAMAM] arayüz Xvfb altında 5 sn açık kalıyor
+== 5. kaldır
+  [TAMAM] apt remove
+  [TAMAM] başlatıcı silindi
+  [TAMAM] polkit kuralı silindi
+  [TAMAM] __pycache__ kalıntısı yok
+  [TAMAM] apt purge
+Sonuç: BAŞARILI

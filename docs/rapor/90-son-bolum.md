@@ -2,6 +2,7 @@
 
 - **Ortam.** Bütün ölçümler sanal makinelerde yapıldı: Hyper-V (2 vCPU, 4 GB) ve VirtualBox
   (1 vCPU, 2 GB). Önerideki eski donanımlı gerçek makinede ve Pardus 23'te ölçüm yapılmadı.
+  KTT ayrıca VirtualBox 7.2.8 üzerinde 2 vCPU/4 GB ortamında ölçüm yaptı (Bölüm 6.3).
   Sonuçlar gerçek donanıma ve başka çekirdek sürümlerine genellenmemeli.
 - **Yük.** CPU doğruluğu, sürekli hesaplama yapan yapay bir yükle (stress-ng) ölçüldü. Gerçek
   uygulamalar patlamalı yük üretir; 100 ms'lik periyot içindeki taşmalar ve kısa pencerelerdeki
@@ -17,7 +18,7 @@
 |---|---|---|---|
 | **Nuh Yusuf Sabırer** | `limits.py`, `errors.py`, `units.py`, `cgroup_info.py`, `systemd_backend.py`, `launcher.py`, `cli.py`; `ui/limit_dialogs.py` ("Sınır ayarla", "Programı sınırlı başlat"), `ui/app.py`, geçici `ui/dev_window.py`; polkit kuralı ve kurulum betiği; modüller arası sözleşme (`docs/API.md`) ve depo iskeleti | 73 birim + 17 entegrasyon testi; CPU doğruluk deneyi; arayüz duman testi; polkit/yetki testleri ve polkit grup sorununun teşhisi; Pardus test sanal makinesinin kurulumu | Rapor Bölüm 6.1; rapor birleştirme, ortak bölümler ve kullanılabilirlik değerlendirmesi |
 | **Furkan Yılmaz** | `profiles.py` (kural motoru, JSON şeması, eşleme, kalıcılık, uygula / geri al), `profile_cli.py`, `ui/profile_panel.py`, hazır profiller | 72 birim + 5 entegrasyon testi; profil arayüzü duman testi; yeniden başlatma dahil kalıcılık testi (13/13) | .deb paketi (`packaging/`), README kurulum ve kullanım yönergeleri, rapor Bölüm 6.2 |
-| **Kayrahan Toprak Tosun** | *[KTT dolduracak — bkz. Bölüm 6.3]* | *[KTT dolduracak]* | *[KTT dolduracak]* |
+| **Kayrahan Toprak Tosun** | metrics.py, chart_history.py, ui/main_window.py, ui/charts.py; süreç CPU/RSS örneklemesi, cgroup grafikleri ve olay paneli; profil geri alma kaydının hata durumunda korunmasına katkı | Ölçüm ve grafik geçmişi birim testleri; bellek/OOM ve yanıt süresi deneyleri; Pardus birleşik test ve kullanıcı/sistem profil akışları (Bölüm 6.3) | Otomatik CSV/tablo/grafik üretimi, tarihli ham ölçümler, rapor Bölüm 6.3 ve KTT demo anlatımı |
 
 Çalışma yöntemi:
 - Her dilim kendi dosyalarına sahip; dosya sahiplikleri `docs/API.md`'de yazılı.
@@ -46,6 +47,8 @@
    ayarını yazıyor, ama bu yol çalıştırılarak doğrulanmadı.
 7. **Kullanılabilirlik bulguları.** Ciddiyeti 2 ve üstü olan B1, B2, B5, B7 ve B9 açık
    (Bölüm 7.3).
+
+8. **KTT CPU ölçüm sapması.** KTT'nin VirtualBox ortamında bazı kısa pencerelerde kota hedefinden sapma görüldü; kök neden bulunmadı (Bölüm 6.3). Aynı son sürüm NYS'nin Hyper-V ortamında 15/15 ölçümde hedefin ±0,04 puanı içinde kaldı. Bu, sapmanın kodla değil o sanal makinenin zamanlamasıyla ilgili olabileceğini düşündürüyor, ama bu bir kanıt değil. Son sürümün otomatik testleri Hyper-V'de geçti; KTT'nin son arayüz eklemelerinin (Yenile, sütun düzeni, grafik boşlukları) gerçek GNOME oturumunda görsel kontrolü bekleniyor.
 
 **Öneriyle tamamlanan iş arasındaki farklar.**
 
@@ -117,4 +120,4 @@ Projenin kendi kodu GPL-3.0-or-later ile lisanslandı; lisans metni `LICENSE` do
   deneylerimizin ham çıktılarından (`docs/results/`) alındı. Tasarım kararlarını ve sonuçları
   NYS inceledi ve onayladı; her kararı sözlü sunumda açıklayabilecek durumda.
 - **FY:** *[FY dolduracak: hangi araç, hangi amaçla.]*
-- **KTT:** *[KTT dolduracak.]*
+- **KTT:** OpenAI ChatGPT/Codex; cgroup/systemd kavramlarının açıklanması, izleme ve deney kodunun geliştirilmesi, kod inceleme, hata ayıklama, test tasarımı, grafik üretimi ve rapor taslağında kullanıldı. Pardus komutları KTT tarafından çalıştırıldı; gerçek terminal çıktıları ve ekran görüntüleri asistanla paylaşıldı. CSV'ler bu gerçek çıktılardan kaydedildi; ölçüm sonuçları üretilmedi veya değiştirilmedi. SIGILL, OOM ölçüm düzeneği hatası ve CPU sapmaları rapora alındı. Son arayüz/kayıt değişiklikleri Windows birim testlerinden geçti; Pardus tekrar doğrulaması bekleniyor. Yapay zekâ katkısı yalnızca kod iskeletiyle sınırlı değildi; bu kapsam açıkça beyan edilir.

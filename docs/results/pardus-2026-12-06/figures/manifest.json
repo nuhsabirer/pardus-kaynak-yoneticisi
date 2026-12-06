@@ -1,0 +1,9 @@
+{
+  "inputs": {
+    "response.csv": "991f3fe677496ca538a5689f0a5bc8bf9086c4808461e8d1e0d180f44e4b4b41",
+    "memory.csv": "6de47dc882cad3176ade6c99d9f1ec5a915dca0abcede3858d1d50e5dbef30bd"
+  },
+  "matplotlib": "3.11.2",
+  "standard_deviation": "sample (n-1)",
+  "source": "Pardus Terminal çıktılarından kaydedilmiş ham CSV"
+}
