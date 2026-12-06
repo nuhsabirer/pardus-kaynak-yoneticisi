@@ -20,14 +20,20 @@ cümlelerinizle söyleyin, ama **sayıları ve iddiaları değiştirmeyin**: hep
 1. **Çözünürlük** (sanal makine kapalıyken, Windows PowerShell):
    `Set-VMVideo -VMName Pardus25-Test -HorizontalResolution 1600 -VerticalResolution 900 -ResolutionType Single`
 2. Sanal makineyi aç ve **masaüstünde oturum aç**. Polkit kuralı yerel ve etkin oturum istiyor.
-3. Terminali aç, yazı tipini büyüt (Ctrl + "+" birkaç kez), proje klasörüne geç: `cd ~/pky`
-4. Demo yükünü başlat (parola bir kez sorulur):
+   Makine yeni açıldıysa **birkaç dakika bekle**: açılışta saat senkronize olurken ileri atlıyor
+   ve o sırada çalıştırılan `pytest` eksi bir süre yazıyor (ör. "in -115.45s").
+3. **Ekran kilidi ve karartma kapalı olmalı.** Açıksa çekim 5 dakika boşta kalınca kilitlenir.
+   Test makinesinde kapatıldı; kontrol için terminalde:
+   `gsettings get org.gnome.desktop.session idle-delay` → `uint32 0` olmalı.
+4. Terminali aç, yazı tipini büyüt (Ctrl + "+" birkaç kez), proje klasörüne geç: `cd ~/pky`
+5. Demo yükünü başlat (parola bir kez sorulur):
    `scripts/demo_hazirla.sh baslat` → `scripts/demo_hazirla.sh durum` %200 civarını göstermeli.
-5. **Firefox kapalı** olmalı (açıksa kapat).
-6. Kaynak Yöneticisi'ni aç: `python3 -m kaynak_yoneticisi`. Pencereyi ekranın sol yarısına,
+6. **Firefox kapalı** olmalı. Açıksa pencere köşesindeki × ile **normal şekilde** kapat; zorla
+   kapatılırsa bir sonraki açılışta "Oturumu Geri Getir" sayfası çıkar.
+7. Kaynak Yöneticisi'ni aç: `python3 -m kaynak_yoneticisi`. Pencereyi ekranın sol yarısına,
    terminali sağ yarısına yerleştir.
-7. Prova: Sistem servisleri → `pky-demo` ara → seç → grafik çiziliyor mu?
-8. Ses ve kayıt hazır mı? (Bölüm 2)
+8. Prova: Sistem servisleri → `pky-demo` ara → seç → grafik çiziliyor mu?
+9. Ses ve kayıt hazır mı? (Bölüm 2)
 
 ## 2. Kayıt yöntemi
 
@@ -113,9 +119,14 @@ cümlelerinizle söyleyin, ama **sayıları ve iddiaları değiştirmeyin**: hep
 
 **Ekranda:**
 1. **Programı sınırlı başlat** → listeden **Firefox ESR** → CPU `50`, bellek `1024` → **Başlat**.
-2. Firefox açılınca terminalde: `systemctl --user status "pky-firefox*"` → CGroup ağacı.
-3. Ana pencere → **Uygulamalar ve kullanıcı servisleri** → `pky-firefox` ara → seç →
-   **Sınır ayarla** → bellek değerini `256`'ya indir → **kırmızı OOM uyarısı** → **İptal**.
+   Firefox bütün ekranı kaplayarak açılır: pencerenin **–** (küçült) düğmesiyle küçült.
+2. Terminalde iki kısa komut (uzun `systemctl status` çıktısı ekrana sığmıyor):
+   - `systemctl --user status "pky-firefox*" --no-pager | head -7` → son satır:
+     "Memory: … (high: 922M, max: 1G, swap max: 0B …)"
+   - `ps -eo pid,comm,uunit | grep pky-firefox` → Firefox'un bütün süreçleri, her biri birimiyle.
+3. Ana pencere → **Uygulamalar ve kullanıcı servisleri** → `pky-firefox` ara → seç
+   (listede yoksa sağ üstteki ⟳ Yenile) → **Sınır ayarla** → bellek değerini `256`'ya indir →
+   **kırmızı OOM uyarısı** → **İptal**.
 
 > İkinci işlev, bir programı baştan sınırlı başlatmak. Firefox'u seçiyorum: yüzde elli CPU,
 > bir gigabayt bellek.
@@ -123,8 +134,10 @@ cümlelerinizle söyleyin, ama **sayıları ve iddiaları değiştirmeyin**: hep
 > Burada çözmemiz gereken bir yarış durumu vardı: programı önce başlatıp sonra sınırın içine
 > taşısaydık, bu arada açtığı alt süreçler dışarıda kalabilirdi. Bu yüzden önce küçük bir
 > "trambolin" süreci başlatıyoruz; systemd onu yeni birimin içine aldıktan sonra trambolin asıl
-> programa dönüşüyor. Terminalde görüldüğü gibi Firefox'un bütün süreçleri, sekme süreçleri dahil,
-> aynı birimin içinde; Pardus'taki denememizde on bir sürecin on biri de içerideydi.
+> programa dönüşüyor. Terminaldeki ilk komut birimin sınırlarını gösteriyor: en fazla bir
+> gigabayt, yumuşak sınır 922 megabayt, takas sıfır. İkinci komutta görüldüğü gibi Firefox'un
+> bütün süreçleri, sekme süreçleri dahil, aynı birimin içinde; Pardus'taki denememizde on bir
+> sürecin on biri de içerideydi.
 >
 > Bir güvenlik önlemi daha göstereyim: pencere Firefox'un şu anki bellek kullanımını gösteriyor
 > *(pencerede yazan değeri okuyun; denememizde 700 MiB civarıydı)*. Sınırı bunun altına, iki yüz
@@ -168,12 +181,18 @@ cümlelerinizle söyleyin, ama **sayıları ve iddiaları değiştirmeyin**: hep
 ### Bölüm F — İzleme ve ölçüm (6:30–8:00) · **Kayrahan**
 
 **Ekranda:**
-1. Ana pencerede `pky-demo-guncelleme.service` seçili; CPU ve Bellek grafikleri, olay satırı.
-2. **Süreçler** → arama: `stress` → CPU (%) ve RSS (MiB) sütunları → **Yenile**.
-3. Terminalde: `xdg-open docs/results/pardus-2026-12-06/figures/memory.png`
-4. Terminalde: `xdg-open docs/results/pardus-2026-12-06/figures/response.png`
+1. **Profiller** → **Ders Modu (demo)** → **Uygula** → onayla. (Furkan geri aldığı için servis
+   sınırsızdı; sınır yokken olay satırında kısıtlama görünmez.)
+2. Ana pencerede `pky-demo-guncelleme.service` seçili; CPU grafiği %30'da, olay satırında
+   "CPU kısıtlama +…" sayılıyor.
+3. **Süreçler** → arama: `stress` → CPU (%) ve RSS (MiB) sütunları → **Yenile**.
+4. Terminalde: `loupe docs/results/pardus-2026-12-06/figures/memory.png`
+   (`xdg-open` kullanmayın: Pardus'ta grafiği çizim programında açıyor.)
+5. Terminalde: `loupe docs/results/pardus-2026-12-06/figures/response.png`
+6. Bölüm sonunda: **Profiller** → **Geri al**.
 
-> Benim dilimim izleme ve ölçüm: sınırın gerçekten uygulandığını görünür kılmak.
+> Benim dilimim izleme ve ölçüm: sınırın gerçekten uygulandığını görünür kılmak. Etkisini
+> görebilmek için Ders Modu'nu yeniden uyguluyoruz.
 >
 > Ana penceredeki grafikler, seçilen birimin cgroup sayaçlarından yaklaşık her saniye okunuyor.
 > CPU yüzdesi, çekirdeğin tuttuğu işlemci süresinin iki ölçüm arasındaki farkından hesaplanıyor.
@@ -197,7 +216,7 @@ cümlelerinizle söyleyin, ama **sayıları ve iddiaları değiştirmeyin**: hep
 
 **Ekranda:**
 1. Terminalde: `python3 -m pytest -q` → "173 passed".
-2. Terminalde: `tail -6 docs/results/cpu_accuracy_son_surum.txt` → doğruluk tablosu.
+2. Terminalde: `tail -8 docs/results/cpu_accuracy_son_surum.txt` → doğruluk tablosu (başlığıyla).
 3. Son olarak README ya da teknik raporun ilk sayfası.
 
 > Projeyi Pardus 25.2 üzerinde test ettik: 173 birim testi ve gerçek systemd ile çalışan 23

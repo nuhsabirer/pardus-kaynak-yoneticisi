@@ -2,9 +2,13 @@
 
 import time
 
+import gi
+
 from kaynak_yoneticisi.chart_history import ChartHistory
 
-from gi.repository import Gtk
+# Pardus'ta GTK 4 de kurulu: sürüm belirtilmezse modül tek başına içe aktarıldığında GTK 4 yüklenir.
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk  # noqa: E402
 
 
 class UsageChart(Gtk.DrawingArea):

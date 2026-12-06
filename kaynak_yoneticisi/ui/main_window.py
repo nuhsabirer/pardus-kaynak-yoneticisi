@@ -2,8 +2,12 @@
 
 import time
 
+import gi
 import psutil
-from gi.repository import GLib, Gtk, Pango
+
+# Pardus'ta GTK 4 de kurulu: sürüm belirtilmezse modül tek başına içe aktarıldığında GTK 4 yüklenir.
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk, Pango  # noqa: E402
 
 from kaynak_yoneticisi import cgroup_info, systemd_backend
 from kaynak_yoneticisi.metrics import cpu_percent_between, read_cgroup_stats
