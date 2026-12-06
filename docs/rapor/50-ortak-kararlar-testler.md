@@ -33,7 +33,7 @@ kanıtlamaz; teknik testler de aracın anlaşılır olduğunu kanıtlamaz.
 
 ### 7.1 Teknik testler ve sonuçlar
 
-Bütün testler Pardus 25.2 GNOME üzerinde, gerçek systemd ve cgroup v2 ile çalıştırıldı.
+Aşağıdaki ilk tablo NYS/FY dilimlerinin önceki Pardus 25.2 GNOME koşumlarını özetler. KTT ile birleşik sürüm sonuçları ve son Windows doğrulaması Bölüm 6.3'te ayrıdır: önceki birleşik Pardus koşumu 183 test geçti; son arayüz/kayıt sürümünün Pardus kontrolü henüz yapılmadı.
 
 | Test (öneride Bölüm 5) | Yöntem | Başarı ölçütü | Sonuç |
 |---|---|---|---|
@@ -45,8 +45,8 @@ Bütün testler Pardus 25.2 GNOME üzerinde, gerçek systemd ve cgroup v2 ile ç
 | Yetki | Arayüzden ve komut satırından; `kaynakyoneticisi` grubundaki yerel kullanıcı ile uzak (SSH) oturum | yetkisiz işlem engellenir, anlaşılır mesaj gösterilir | Grup üyesi sınırı parolasız koydu; aynı kullanıcının `restart`/`stop` istekleri ve SSH'tan gelen sınır isteği reddedildi; mesaj Türkçe ve nedeni söylüyor (Bölüm 6.1 ve 6.2) |
 | Sınırlı başlatmanın bütünlüğü | Firefox ESR arayüzden %50 / 1 GiB ile başlatıldı | bütün süreçler sınır altında | 11 sürecin **11'i** de scope içinde |
 | Arayüz duman testleri | Pencereler programla sürülüyor, sonuç cgroup dosyalarından doğrulanıyor (Xvfb) | bütün denetimler geçer | NYS **19/19**, FY **18/18** |
-| Kurulum | .deb paketi | paket kurulup çalışır | *Bölüm 7.1.1* |
-| Yanıt süresi etkisi | Arka planda yük, ön planda sabit iş; sınırsız ve profilli durum karşılaştırılır | ölçülebilir iyileşme | *KTT dilimi, Bölüm 6.3* |
+| Kurulum | .deb paketi | paket kurulup çalışır | Paket betiği hazır; son birleşik sürüm için temiz kurulum kanıtı bekleniyor |
+| Yanıt süresi etkisi | Arka planda yük, ön planda sabit iş; sınırsız ve profilli durum karşılaştırılır | ölçülebilir iyileşme | KTT: beşer tekrar; 1,403 ± 0,407 s → 0,995 ± 0,260 s (örnek SS). Bölüm 6.3; küçük örneklem ve VM sınırlamaları geçerli |
 
 Ham veriler: `docs/results/`. Test kodu: `tests/`, `scripts/cpu_accuracy.py`,
 `scripts/ui_smoke.py`, `scripts/profile_ui_smoke.py`, `scripts/profile_reboot_test.py`.

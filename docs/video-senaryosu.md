@@ -57,3 +57,16 @@ geri bildiriminin son maddesi).
    - `python3 -m kaynak_yoneticisi profil uygula "Ders Modu (demo)"`
    - `python3 -m kaynak_yoneticisi profil geri-al`
 3. **Hiçbiri çalışmıyorsa:** Bu videoyu oynatın.
+
+
+## KTT izleme ve deney anlatımı (çekim taslağı)
+
+Bu bölüm henüz çekilmiş video veya son sürüm Pardus onayı değildir. Yaklaşık 90 saniye:
+
+1. Bir test birimini seçip CPU/bellek grafiklerini ve kısıtlama olaylarını göster. CPU yüzde 100 bir çekirdektir; grafik değerleri kotaya kırpılmaz.
+2. Test profilini uygula, systemctl ile yüzde 30/128 MiB değerlerini göster; geri alıp önceki değerlerin döndüğünü doğrula.
+3. Süreç listesindeki CPU/RSS sütunlarını ve ölçüm zamanını göster; Yenile ile yeni örnek al. Bunun anlık görüntü olduğunu belirt.
+4. Bellek grafiğini aç: takas kapalı beş tekrarın beşinde OOM, takas izinli beşinde başarılı bitiş. Hızlı OOM sırasında örneklenen RAM tepesinin gerçek tepe olmadığını söyle.
+5. Yanıt süresi grafiğini aç: ortalama 1,403 saniyeden 0,995 saniyeye indi; beş tekrarın dördü iyileşti. Bunun bu VM deneyine ait olduğunu ve CPU sapmasının araştırılmaya devam ettiğini belirt.
+
+Grafikler: `docs/results/pardus-2026-12-06/figures/`. Son kaynak sürümünün Pardus testi çekimden önce yapılmalıdır.

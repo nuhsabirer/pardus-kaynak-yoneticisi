@@ -56,7 +56,7 @@ tıkla geri alınıyor ya da bilgisayar yeniden başlatıldığında kendiliğin
   alınır.
 - **Kurulum:** .deb paketi ve kaynaktan kurulum betiği; polkit kuralı, kullanıcı grubu ve gerekirse
   denetleyici delegasyonu ayarını yapar.
-- **İzleme ve ölçüm:** *Bu dilimin durumu Bölüm 6.3'te anlatılıyor.*
+- **İzleme ve ölçüm:** Canlı birim CPU/RAM grafikleri, olay paneli ve süreç CPU/RSS anlık görüntüsü. Gerçek ölçümler ve açık sınırlamalar Bölüm 6.3'te.
 
 **Mevcut çözümlerden farkı.**
 - systemd (`systemd-run`, `systemctl`) gerekli mekanizmayı sağlıyor, ama grafik arayüzü,
@@ -83,7 +83,7 @@ Kullandığımız bileşenlerin kodu depoya kopyalanmadı. Hepsi kütüphane ya 
 | Çalışan bir systemd birimine (en az bir sistem servisi ve bir kullanıcı birimi) çalışma anında sınır koyma ve kaldırma | ✅ Pardus 25.2'de arayüzden doğrulandı (cron.service, Firefox scope'u) |
 | En az iki hazır profil ve özel profil kaydetme / uygulama / geri alma | ✅ Ders Modu, Düşük RAM Modu; düzenleme, kopyalama, içe ve dışa aktarma |
 | Sınırın uygulandığını gösteren canlı CPU/RAM ölçümü ve olay gösterimi | Bölüm 6.3 |
-| Pardus 25 üzerinde .deb kurulumu, kurulum yönergeleri ve çalışan demo | ✅ .deb paketi ve README; temiz makinede kurulum testi Bölüm 7.1'de |
+| Pardus 25 üzerinde .deb kurulumu, kurulum yönergeleri ve çalışan demo | Paketleme betiği ve README hazır; son birleşik sürümün temiz .deb kurulum kanıtı bekleniyor |
 
 ## 4. Teknik yaklaşım
 
@@ -97,7 +97,7 @@ Kullandığımız bileşenlerin kodu depoya kopyalanmadı. Hepsi kütüphane ya 
 | Kalıcı veri | JSON, `~/.config/pardus-kaynak-yoneticisi/`; atomik yazma (geçici dosya + `fsync` + `os.replace`) |
 | Test | pytest (birim testleri sistem gerektirmez; entegrasyon testleri gerçek systemd ile), stress-ng, Xvfb ile arayüz duman testleri |
 | Paketleme | `dpkg-deb` ile .deb (debhelper gerektirmez) |
-| Test ortamı | Pardus 25.2 GNOME sanal makineleri: Hyper-V (2 vCPU, 4 GB) ve VirtualBox (1 vCPU, 2 GB); çekirdek 6.12, systemd 257, polkit 126 |
+| Test ortamı | Pardus 25.2 GNOME sanal makineleri: Hyper-V (2 vCPU, 4 GB) ve VirtualBox (1 vCPU, 2 GB); KTT için ayrıca VirtualBox 7.2.8 (2 vCPU, 4 GB, Wayland). Çekirdek 6.12, systemd 257, polkit 126 |
 
 **İşletim sistemleri dersiyle ilişkisi.** Proje dersin şu konularına doğrudan dokunuyor:
 - **CPU zamanlaması:** zamanlayıcının bant genişliği denetimi (`cpu.max` kota/periyot).

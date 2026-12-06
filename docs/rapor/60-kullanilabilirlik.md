@@ -60,3 +60,6 @@ sorunsuz görünüyor. Teknik birim adları (B2) ve sınırın etkisinin görün
 sorun. Bunlardan B1, izleme diliminin tamamlanmasına bağlı. B2 için gelecekteki iyileştirme,
 `.desktop` dosyalarından uygulama adı ve simgesiyle eşleme olabilir; profil motorunda bu eşleme
 zaten var.
+
+
+**6 Aralık izleme güncellemesi:** Yukarıdaki değerlendirme izleme birleşiminden önceki arayüze aittir. B1'in canlı kullanım/etki gösterimi kısmı KTT tarafından CPU/RAM grafikleri ve olay paneliyle karşılandı; birim listesinde bütün sınırlı birimleri işaretleme kısmı hâlâ açık. Süreç ölçümünde anlık görüntü etiketi/Yenile ve sütun düzeni eklendi; bu son görünümün Pardus kontrolü bekleniyor. Bu not yeni katılımcı çalışması veya yeniden yapılmış sezgisel değerlendirme değildir.
