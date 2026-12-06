@@ -4,11 +4,11 @@
 #   scripts/teslim_paketi.sh            # → dist/PardusKaynakYoneticisi.zip
 #
 #   PardusKaynakYoneticisi.zip
-#   └── PardusKaynakYoneticisi/
-#       ├── source_code/          git'te izlenen dosyalar (derleme çıktısı, önbellek, .git yok)
-#       ├── README.md             kurulum ve çalıştırma (bağlantılar source_code/ içine yönlendirilir)
-#       ├── technical_report.pdf  scripts/build_report.py ile üretilir
-#       └── VIDEO_LINK.txt        depo kökündeki VIDEO_LINK.txt'den alınır
+#   (Aşama 2 belgesindeki gibi dosyalar doğrudan zip kökünde)
+#   ├── source_code/          git'te izlenen dosyalar (derleme çıktısı, önbellek, .git yok)
+#   ├── README.md             kurulum ve çalıştırma (bağlantılar source_code/ içine yönlendirilir)
+#   ├── technical_report.pdf  scripts/build_report.py ile üretilir
+#   └── VIDEO_LINK.txt        depo kökündeki VIDEO_LINK.txt'den alınır
 #
 # Gereksinim: pandoc, weasyprint (rapor için), zip ya da python3.
 set -eu
@@ -58,9 +58,9 @@ mkdir -p "$OUT_DIR"
 ZIP=$OUT_DIR/$NAME.zip
 rm -f "$ZIP"
 if command -v zip >/dev/null 2>&1; then
-    (cd "$STAGE" && zip -q -r -X "$ZIP" "$NAME")
+    (cd "$PKG" && zip -q -r -X "$ZIP" README.md source_code technical_report.pdf VIDEO_LINK.txt)
 else
-    (cd "$STAGE" && python3 -m zipfile -c "$ZIP" "$NAME")
+    (cd "$PKG" && python3 -m zipfile -c "$ZIP" README.md source_code technical_report.pdf VIDEO_LINK.txt)
 fi
 echo "  $ZIP ($(du -h "$ZIP" | cut -f1), $(find "$PKG" -type f | wc -l) dosya)"
 
