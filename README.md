@@ -13,7 +13,11 @@ Uygulamalara ve systemd servislerine **CPU** ve **bellek** sınırı koyar:
 Bütün sınırlar *çalışma anında* uygulanır: "Geri al" ile ya da bilgisayar yeniden başlatıldığında
 kalkar. Sistemi kalıcı olarak değiştiren bir ayar yapılmaz.
 
-> **Durum:** geliştirme sürüyor (teslim: 7 Aralık 2026).
+> **Durum:** teslim sürümü 0.1.0 (7 Aralık 2026). Pardus 25.2 GNOME üzerinde test edildi;
+> sonuçlar ve bilinen kısıtlar teknik raporda (`technical_report.pdf`).
+>
+> **Teslim paketinde** kaynak kod `source_code/` klasöründedir; aşağıdaki komutları o klasörün
+> içinden çalıştırın (`cd source_code`).
 
 ## Grup
 
@@ -25,8 +29,11 @@ kalkar. Sistemi kalıcı olarak değiştiren bir ayar yapılmaz.
 
 ## Gereksinimler
 
-- **Hedef:** Pardus 25 (Debian 13 tabanlı), GNOME ya da Xfce masaüstü. cgroup v2 gerekir
-  (Pardus 25'te varsayılan). Pardus 23'te temel işlevler desteklenir.
+- **Hedef:** Pardus 25 (Debian 13 tabanlı), GNOME masaüstü; test edilen sürüm Pardus 25.2
+  (çekirdek 6.12, systemd 257). cgroup v2 gerekir (Pardus 25'te varsayılan).
+  Xfce'de denenmedi: Xfce bütün uygulamaları tek oturum birimi içinde çalıştırdığı için orada
+  çalışan tek bir uygulamaya ayrı sınır konamaz. Pardus 23'te denenmedi.
+- **Donanım:** özel bir gereksinim yok; testler 2 vCPU / 4 GB RAM sanal makinede yapıldı.
 - **Paketler** (.deb kurulumunda kendiliğinden gelir):
   ```sh
   sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-psutil polkitd
@@ -39,9 +46,11 @@ kalkar. Sistemi kalıcı olarak değiştiren bir ayar yapılmaz.
 ### A) .deb paketiyle (önerilen)
 
 ```sh
-sudo apt install ./pardus-kaynak-yoneticisi_0.1.0_all.deb
+packaging/build-deb.sh                                        # paketi oluştur (root gerekmez)
+sudo apt install ./dist/pardus-kaynak-yoneticisi_0.1.0_all.deb
 sudo usermod -aG kaynakyoneticisi "$USER"
 # ÖNEMLİ: ardından oturumu kapatıp açın (ya da yeniden başlatın).
+pardus-kaynak-yoneticisi                                      # ya da uygulama menüsünden "Kaynak Yöneticisi"
 ```
 
 Paket şunları yapar:
@@ -53,11 +62,7 @@ Paket şunları yapar:
 - `cpu` denetleyicisi kullanıcı oturumuna delege edilmiyorsa (eski systemd sürümleri) `user@.service`
   için delegasyon ayarını yazar. Pardus 25'te buna gerek yoktur ve dokunulmaz.
 
-Paketi kaynaktan oluşturmak için (yalnızca `dpkg-deb` gerekir, root gerekmez):
-
-```sh
-packaging/build-deb.sh        # → dist/pardus-kaynak-yoneticisi_<sürüm>_all.deb
-```
+`build-deb.sh` yalnızca `dpkg-deb` kullanır (Pardus'ta kurulu gelir).
 
 Kaldırma: `sudo apt remove pardus-kaynak-yoneticisi` (delegasyon ayarını da silmek için `purge`).
 Kullanıcıların `~/.config/pardus-kaynak-yoneticisi/` altındaki profilleri silinmez.
@@ -65,8 +70,8 @@ Kullanıcıların `~/.config/pardus-kaynak-yoneticisi/` altındaki profilleri si
 ### B) Kaynaktan
 
 ```sh
-git clone https://github.com/nuhsabirer/pardus-kaynak-yoneticisi.git
-cd pardus-kaynak-yoneticisi
+cd source_code        # teslim paketinde; depodan: git clone https://github.com/nuhsabirer/pardus-kaynak-yoneticisi.git && cd pardus-kaynak-yoneticisi
+sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-psutil polkitd
 sudo scripts/install-system-config.sh --add-user "$USER"
 # ÖNEMLİ: ardından oturumu kapatıp açın (ya da yeniden başlatın).
 python3 -m kaynak_yoneticisi
@@ -83,6 +88,41 @@ betik bunu görür ve delegasyon ayarına dokunmaz.
 
 Uygulama menüsünden **Kaynak Yöneticisi**'ni açın (ya da `pardus-kaynak-yoneticisi`,
 kaynaktan kurulumda `python3 -m kaynak_yoneticisi`).
+
+Ana pencerede birimler listelenir (üstteki açılır menü: *Uygulamalar ve kullanıcı servisleri* /
+*Sistem servisleri*). Bir birim seçildiğinde alttaki grafikler canlı CPU ve bellek kullanımını,
+olay paneli kısıtlama ve OOM olaylarını gösterir.
+
+### Program sınırlı başlatma
+
+**Programı sınırlı başlat** → listeden uygulamayı seçin ya da komutu yazın (ör. `stress-ng --cpu 2`)
+→ CPU yüzdesi (100 = bir çekirdeğin tamamı) ve bellek üst sınırı → **Başlat**. Program ve açtığı
+bütün alt süreçler kendi `pky-<ad>-<pid>.scope` birimi içinde, baştan sınırlı çalışır.
+Program zaten açıksa önce kapatın (çoğu uygulama yeni pencereyi açık olan örneğe devreder).
+
+### Çalışan bir servise / uygulamaya sınır koyma
+
+Listeden birimi seçin (arama kutusu: ör. `firefox`, `cron`) → **Sınır ayarla** → değerleri girin →
+**Uygula**. "Sınırları kaldır" birimi sınırsız yapar. Sistem servislerinde `kaynakyoneticisi`
+grubundaysanız parola sorulmaz.
+
+### Örnek senaryo (yaklaşık 5 dakika) — "derste arka planda güncelleme"
+
+Arka planda başlayan bir paket güncellemesini stress-ng ile benzeten bir servis kullanılır:
+
+```sh
+scripts/demo_hazirla.sh baslat      # iki çekirdeği dolduran servis + "Ders Modu (demo)" profili
+scripts/demo_hazirla.sh durum       # beklenen: CPU %200 civarı, cpu.max "max"
+```
+
+1. Kaynak Yöneticisi'nde **Profiller** → **Ders Modu (demo)** → **Uygula** → onaylayın.
+2. `scripts/demo_hazirla.sh durum` → **beklenen: CPU %30 civarı, `cpu.max: 30000 100000`.**
+   Ana pencerede *Sistem servisleri* → `pky-demo-guncelleme.service` seçilirse grafik aynı düşüşü gösterir.
+3. Profil ekranında **Geri al** → `durum` tekrar %200 civarını gösterir.
+4. `scripts/demo_hazirla.sh durdur`
+
+Aynı senaryo komut satırından: `python3 -m kaynak_yoneticisi profil uygula "Ders Modu (demo)"` ve
+`python3 -m kaynak_yoneticisi profil geri-al` (masaüstü oturumundaki bir terminalden).
 
 ### Profil uygulama ve geri alma
 
@@ -202,7 +242,21 @@ xvfb-run -a python3 scripts/profile_ui_smoke.py docs/screenshots   # profil ekra
 python3 scripts/profile_reboot_test.py hazirla
 sudo reboot
 python3 scripts/profile_reboot_test.py dogrula
+
+# .deb kur–çalıştır–kaldır testi → docs/results/deb_install.txt
+# (kaynaktan kurulumu kaldırır; test makinesinde, öncesinde anlık görüntü alarak çalıştırın)
+scripts/deb_install_test.sh
+
+# Bellek/takas ve yanıt süresi deneyleri ve grafikleri (KTT) → docs/results/pardus-2026-12-06/
+python3 scripts/experiments/measure.py --help
+python3 scripts/experiments/plot_results.py           # python3-matplotlib gerekir
+
+# Teknik raporu PDF olarak üret → build/technical_report.pdf (pandoc + weasyprint gerekir)
+python3 scripts/build_report.py
 ```
+
+Son sürümde Pardus 25.2 üzerinde: 173 birim testi, 23 entegrasyon testi, arayüz duman testleri
+ve .deb testi (22/22) geçti; CPU sınırı %30/%50/%70 hedeflerinde ±0,04 puan içinde ölçüldü.
 
 ## Proje yapısı
 
