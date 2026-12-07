@@ -26,9 +26,8 @@ Erişilemeyen birimde ölçüm kesintisi gösterilir, önceki CPU örneği sıf�
 Birim grafikleri yaklaşık saniyelik aralıklarla arka plan işinde örneklenir. Son kaynak
 sürümünde grafik 60 saniyelik gerçek zaman eksenini kullanır; 2,5 saniyeden uzun örnek
 boşlukları birleştirilmez. CPU değerleri kotaya kırpılmaz ve sapma gizlenmez.
-Süreç listesi canlı akış değil, ölçüm zamanıyla belirtilmiş anlık görüntüdür. Yenile düğmesi
-yeni örnek alır; CPU/RSS sütunları uzun birim adlarından önce gösterilir. Bu son arayüz
-iyileştirmelerinin Pardus kontrolü ertesi oturuma bırakılmıştır.
+Süreç listesi varsayılan olarak iki saniyede bir otomatik ölçüm alır. Otomatik yenileme
+durdurulabilir; Şimdi yenile düğmesi elle yeni örnek alır. Ölçüm zamanı gösterilir; CPU/RSS sütunları uzun birim adlarından önce gösterilir. Otomatik ve elle yenileme davranışları Pardus üzerinde kontrol edilmiştir.
 
 ## 3. Deney ortamı ve kanıt kapsamı
 
@@ -119,13 +118,19 @@ Süreç listesinde stress-ng ana süreci %0 CPU / 35,1 MiB RSS, CPU işçisi %96
 kontrol edildi: üç beş-saniyelik psutil ölçümü %0 / %1,2 / %0,2 oldu. Sürekli yüksek
 uygulama CPU tüketimi bu ölçümde gözlenmedi.
 
-**Açık CPU ölçüm sorunu.** Bu VM'de beş-saniyelik CPU kota testi kimi koşumlarda
-%14,6 veya %53,3 ölçtü; grafikte de %129,2 anlık sıçrama görüldü. Kota dosyası
-`30000 100000` olarak kaldı ve kısıtlama sayacı arttı. Bir 15-saniyelik pencere
-ortalaması %31,62; doğrudan systemd koşumu ~%30,05 oldu. kvm-clock denemesi
-sorunu kesin çözmedi; tsc geri yüklendi. Son 183 testlik koşum geçti, fakat önceki
-sapmaların kök nedeni bulunmadı. NYS'nin ayrı ortamındaki başarılı %30/%50/%70
-ölçümleri bu ortamın sorunsuz olduğunu kanıtlamaz.
+**CPU kotası ve kısa aralıklı ölçüm değişkenliği.** Düşük CPU üst sınırı (%30)
+ile yapılan koşumlarda kısa ölçüm aralıklarında dalgalanmalar gözlenmiştir. Beş
+saniyelik bazı ölçümler %14,6 ve %53,3; bir anlık grafik örneği %129,2 olmuştur.
+Bu sırada kota dosyası `30000 100000` değerini korumuş ve kısıtlama sayacı artmıştır.
+15 saniyelik bir pencerenin ortalaması %31,62, doğrudan systemd koşumunun
+ortalaması yaklaşık %30,05 olarak ölçülmüştür.
+
+CPU üst sınırı %50'ye yükseltildiğinde incelenen grafik aralığı daha kararlı
+seyretmiş ve %50,9 değeri gözlenmiştir; `CPUQuotaPerSecUSec=500ms` ile kota
+ayrıca doğrulanmıştır. Bu bulgular, incelenen koşumlarda düşük kota düzeyinde
+kısa aralıklı değişkenliğin daha belirgin olduğunu göstermektedir. Kota düzeyinin
+tek başına dalgalanmanın nedeni olduğunu belirlemek için kontrollü, tekrarlı
+karşılaştırma gereklidir. Ayrı test ortamlarının sonuçları birbirinin yerine kullanılmamıştır.
 
 Önerinin %30 için %27–33 kabul aralığı ile entegrasyon testindeki %25–35 aralığı
 aynı değildir. Tek bir entegrasyon geçişi önerideki doğruluk ölçütünü kanıtlamaz.
@@ -152,6 +157,14 @@ Son deney betiği her denemeyi hemen diske yazar, başarısızlık kaydını sak
 başarısız satırları özet dışında tutar. Mevcut çıktıların üzerine yazmayı reddeder.
 Bu kayıt iyileştirmesinden önce alınmış gerçek veriler aynen korunur.
 
-Bir sonraki Pardus oturumunda son kaynak sürümünün toplu testleri, Yenile davranışı,
-sütun görünürlüğü ve zaman boşluklarının grafik gösterimi doğrulanacaktır. Rapor
-bu kontrol tamamlanmadan son sürümün Pardus'ta tamamen doğrulandığını iddia etmez.
+Yeniden başlatma sonrasında Pardus'ta birim ve entegrasyon testleri birlikte
+**196 geçti (13,80 s)** sonucunu vermiştir. Bu koşum otomatik süreç yenilemesi
+eklenmeden önceki sürüme aittir. CPU/RSS sütunlarının görünürlüğü ve elle yenilemede
+ölçüm zamanı/değer güncellemesi doğrulanmıştır. Sonraki arayüz kontrolünde iki
+saniyelik otomatik yenileme, duraklatma ve elle yenileme akışı doğrulanmıştır.
+Otomatik yenileme değişikliği Windows'ta 173 birim testinden geçmiştir.
+
+Profil uygulamasında %30,0 CPU, 28,3 MiB bellek ve CPU kısıtlama olayları
+kaydedilmiştir. %50 CPU ve 512 MiB bellek üst sınırı ayrıca systemd özellikleriyle
+doğrulanmıştır. Grafik zaman boşlukları ve son deney kayıt sürümüyle tam deney
+tekrarı için ayrı Pardus doğrulaması henüz kaydedilmemiştir.

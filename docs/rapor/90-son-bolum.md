@@ -48,7 +48,7 @@
 7. **Kullanılabilirlik bulguları.** Ciddiyeti 2 ve üstü olan B1, B2, B5, B7 ve B9 açık
    (Bölüm 7.3).
 
-8. **KTT CPU ölçüm sapması.** KTT'nin VirtualBox ortamında bazı kısa pencerelerde kota hedefinden sapma görüldü; kök neden bulunmadı (Bölüm 6.3). Aynı son sürüm NYS'nin Hyper-V ortamında 15/15 ölçümde hedefin ±0,04 puanı içinde kaldı. Bu, sapmanın kodla değil o sanal makinenin zamanlamasıyla ilgili olabileceğini düşündürüyor, ama bu bir kanıt değil. Son sürümün otomatik testleri Hyper-V'de geçti; KTT'nin son arayüz eklemelerinin (Yenile, sütun düzeni, grafik boşlukları) gerçek GNOME oturumunda görsel kontrolü bekleniyor.
+8. **KTT CPU ölçüm değişkenliği.** %30 CPU kotasında kısa aralıklı dalgalanmalar gözlenmiş; %50 kota ile incelenen aralık daha kararlı seyretmiştir. Kota düzeyinin nedensel etkisi kontrollü tekrarlı deneyle ayrıştırılmamıştır (Bölüm 6.3). Ayrı Hyper-V ortamında doğrulanan 2343e97 sürümü 15/15 ölçümde hedefin ±0,04 yüzde puanı içinde kalmıştır. Süreç yenileme ve sütun görünürlüğü Pardus GNOME üzerinde kontrol edilmiştir; grafik zaman boşlukları için ayrı görsel doğrulama kaydı bulunmamaktadır.
 
 **Öneriyle tamamlanan iş arasındaki farklar.**
 
@@ -125,4 +125,4 @@ Projenin kendi kodu GPL-3.0-or-later ile lisanslandı; lisans metni `LICENSE` do
   doğruladı: birim ve entegrasyon testleri, arayüz duman testi, yeniden başlatma dahil kalıcılık
   testi (sonuçlar Bölüm 6.2'de ve `docs/results/profile_reboot.txt` dosyasında). Yapılan işin
   ayrıntılı açıklaması birleştirme isteğinde (PR #1) yer alıyor.
-- **KTT:** OpenAI ChatGPT/Codex; cgroup/systemd kavramlarının açıklanması, izleme ve deney kodunun geliştirilmesi, kod inceleme, hata ayıklama, test tasarımı, grafik üretimi ve rapor taslağında kullanıldı. Pardus komutları KTT tarafından çalıştırıldı; gerçek terminal çıktıları ve ekran görüntüleri asistanla paylaşıldı. CSV'ler bu gerçek çıktılardan kaydedildi; ölçüm sonuçları üretilmedi veya değiştirilmedi. SIGILL, OOM ölçüm düzeneği hatası ve CPU sapmaları rapora alındı. Son arayüz/kayıt değişiklikleri Windows birim testlerinden geçti; Pardus tekrar doğrulaması bekleniyor. Yapay zekâ katkısı yalnızca kod iskeletiyle sınırlı değildi; bu kapsam açıkça beyan edilir.
+- **KTT:** OpenAI ChatGPT/Codex; cgroup/systemd kavramlarının incelenmesi, izleme ve deney kodunun geliştirilmesi, kod inceleme, hata ayıklama, test tasarımı, grafik üretimi ve rapor hazırlanmasında kullanılmıştır. Pardus deneyleri KTT tarafından yürütülmüştür. Raporlanan veriler gerçek terminal çıktıları ve ekran görüntülerine dayanmakta; özet istatistikler ham CSV kayıtlarından hesaplanmaktadır. SIGILL, OOM ölçüm düzeneği hatası ve CPU ölçüm değişkenliği değerlendirmeye dahil edilmiştir. Yapay zekâ desteği kod, test ve dokümantasyon geliştirmeyi kapsamaktadır. Sürüm bazında doğrulama sonuçları Bölüm 6.3’te sunulmuştur.

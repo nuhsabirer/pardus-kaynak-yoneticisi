@@ -48,9 +48,9 @@ aynı senaryo olarak raporlanmamalıdır. Yeni gerçek ortam doğrulaması bekle
 
 ## Teslim öncesi arayüz ve kayıt iyileştirmeleri
 
-Süreçler penceresi ölçüm saatini ve anlık görüntü olduğunu açıkça gösterir.
-Yenile düğmesi yeni ölçüm alıp eski satırların yerini değiştirir; devam eden ölçüm
-sırasında ikinci ölçüm başlatılmaz. CPU/RSS sütunları birim adından önce gösterilir;
+Süreçler penceresi ölçüm saatini gösterir ve iki saniyede bir otomatik yenilenir.
+Otomatik yenileme kapatılabilir; Şimdi yenile düğmesi elle ölçüm alır. Mevcut satırlar
+yerinde güncellenir; devam eden ölçüm sırasında ikinci ölçüm başlatılmaz. CPU/RSS sütunları birim adından önce gösterilir;
 uzun adlar kısaltılır, tam birim adı araç ipucunda görülebilir.
 Grafikler son 60 saniyedeki gerçek zaman damgalarına göre çizilir. Ardışık örnekler
 arasındaki süre 2,5 saniyeyi aşarsa çizgi birleştirilmez. CPU değerleri kırpılmaz
@@ -67,3 +67,5 @@ Bu son değişikliklerden sonra Windows birim testleri: 165 passed in 1.71s.
 Daha önceki Pardus sonucu 183 passed in 12.78s, bu son arayüz/kayıt değişikliklerinden
 önceki sürüme aittir. Güncellenmiş GTK görünümü ve yeni betikle tam deney tekrarı
 Pardus'ta henüz yapılmadı. Önceki gerçek ölçümler tarihli sonuç klasöründe korunmuştur.
+
+Sonraki Pardus doğrulaması: otomatik yenileme eklenmeden önce toplu testler 196 passed in 13.80s sonucunu vermiştir. Otomatik yenileme eklendikten sonra güncelleme, duraklatma ve elle yenileme işlevleri Pardus üzerinde kontrol edilmiştir. Önceki sürümlere ait sonuçlar yukarıda tarihsel kayıt olarak korunmuştur.

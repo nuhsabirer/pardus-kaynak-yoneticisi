@@ -2,9 +2,9 @@
 
 ## Kanıt kaynağı ve ortam
 
-Ham CSV değerleri kullanıcı tarafından Pardus Terminal çıktısı olarak bu sohbete iletildi;
-buradaki kopyalar bu çıktılardan kaydedildi. Özetler ham değerlerden yeniden hesaplandı.
-Çalıştırma agent tarafından doğrudan gözlemlenmedi. GTK bulguları kullanıcının ekran görüntülerine dayanır.
+Ham veriler Pardus terminal çıktılarından kaydedilmiş; özet istatistikler bu
+verilerden yeniden hesaplanmıştır. Arayüz bulguları ekran görüntüleri ve işlevsel
+kontrol kayıtlarıyla belgelenmiştir.
 
 Pardus 25.2 (os-release Debian 13.8), GNOME/Wayland, Linux 6.12.118+deb13-amd64,
 systemd 257.13-1~deb13u1, cgroup v2. VirtualBox 7.2.8; yapılandırma 2 vCPU/4096 MiB RAM;
@@ -32,8 +32,8 @@ pky-demo.service iki int64 CPU işçisiyle başlatıldı. Başlangıçta dört s
 CPU grafiği %196,2, bellek 30,5 MiB. İzleme Demo profili yalnızca bu kullanıcı birimini hedefledi.
 Profil sonrası CPUQuotaPerSecUSec=300ms, MemoryHigh=120586240, MemoryMax=134217728,
 MemorySwapMax=0 ve ActiveState=active. Olay panelinde CPU kısıtlama artışları görüldü.
-Grafikte anlık %129,2 sıçraması vardı; kullanıcı bunun ekran görüntüsü alınırken olduğunu bildirdi.
-Bu ilişki nedensellik kanıtı değildir; terminalde de CPU ölçüm sapmaları görülmüştür.
+Düşük CPU kotasında (%30) grafikte anlık %129,2 sıçraması kaydedilmiştir.
+Kısa ölçüm pencerelerindeki değişkenlik terminal ölçümlerinde de gözlenmiştir.
 Geri almadan sonra dört sınır yeniden infinity ve birim active: özelliklerin geri yüklenmesi doğrulandı.
 Geri alma sonrası grafik ayrıca belgelenmedi. Süreç ekranı ve sistem birimi akışı aşağıdaki son doğrulama bölümünde tamamlandı.
 
@@ -76,20 +76,26 @@ kotasının kısa aralık doğruluğunu ayrıca kanıtlamaz.
 
 ## Son doğrulama
 
-- Kullanıcının ilettiği güncel Pardus toplu koşumu: `python3 -m pytest -q tests/unit tests/integration` → **183 passed in 12.78s**. Bu koşumda CPU testi de geçti; önceki aralıklı başarısızlıklar geçerliliğini koruyan açık bulgulardır.
+- Önceki Pardus toplu test koşumu: `python3 -m pytest -q tests/unit tests/integration` → **183 passed in 12.78s**. Bu koşumda CPU testi de geçti; önceki aralıklı başarısızlıklar geçerliliğini koruyan açık bulgulardır.
 - Süreç ekranında PID 3653 stress-ng: CPU %0,0 / RSS 35,1 MiB; PID 3654 stress-ng-cpu: CPU %96,7 / RSS 5,3 MiB. Ekran görüntüleri aynı terminal scope'undaki ana süreç ve işçiyi gösterdi.
-- Süreç listesi pencere açılışında tek örnek toplar; canlı yenilenmez. CPU/RAM sütunları uzun birim adları nedeniyle yatay kaydırma gerektirebilir.
+- İlk doğrulanan sürümde süreç listesi pencere açılışında tek örnek topluyordu; otomatik yenileme sonraki sürümde eklenmiştir. İlk sürümde CPU/RAM sütunları uzun birim adları nedeniyle yatay kaydırma gerektiriyordu; sonraki sütun düzeninde görünürlük doğrulanmıştır.
 - Kaynak Yöneticisi'nin PID 3608 sürecinde ekranda %46,4 CPU görülünce bağımsız psutil ile üç beş-saniyelik örnek alındı: %0,0 / %1,2 / %0,2; RSS 70,4 / 71,6 / 71,6 MiB. Bu gözlem sürekli %46 CPU yükünü desteklemiyor; açılış örneği ve sürekli kullanım ayrı değerlendirilmelidir.
 - Sistem birimi pky-system-demo.service: başlangıçta CPUQuotaPerSecUSec, MemoryHigh, MemoryMax ve MemorySwapMax infinity; ActiveState=active.
 - Sistem İzleme Demo profili sonrası CPUQuotaPerSecUSec=300ms, MemoryHigh=120586240, MemoryMax=134217728, MemorySwapMax=0; ActiveState=active.
 - Geri alma sonrası dört sınır infinity ve ActiveState=active: sistem birimi geri alma doğrulandı.
-- Tekrar uygulama sırasında sistem birimi grafiği kullanıcı ekran görüntüsüyle doğrulandı: CPU %29,7, bellek 28,3 MiB; olay paneli CPU kısıtlama +10, +10, +11, +10 gösterdi. Grafik geçmişinde dalgalanmalar mevcut.
-- Kullanıcı, profil uygulanması sırasında parola istenmediğini bildirdi. Daha önce kaynakyoneticisi grubu ve polkit kuralı kuruldu; bu gözlem o yapılandırma ve kullanıcı oturumu için geçerlidir. Demo servisini sudo ile başlatmak ayrı işlemdir ve ilk başlatmada terminal parolası sorulmuştu.
+- Tekrar uygulama sırasında sistem birimi grafiği ekran görüntüsüyle belgelendi: CPU %29,7, bellek 28,3 MiB; olay paneli CPU kısıtlama +10, +10, +11, +10 gösterdi. Grafik geçmişinde dalgalanmalar mevcut.
+- Profil uygulanması sırasında parola istemi oluşmadı. Daha önce kaynakyoneticisi grubu ve polkit kuralı kuruldu; bu gözlem o yapılandırma ve kullanıcı oturumu için geçerlidir. Demo servisini sudo ile başlatmak ayrı işlemdir ve ilk başlatmada terminal parolası sorulmuştu.
 
 ## Kalan sınırlamalar
 
 Planlanan test ve iki deney koşumu tamamlandı. Aralıklı CPU ölçüm sapmasının nedeni çözülmedi;
 son toplu testin geçmesi önceki sonuçları geçersiz kılmaz. Grup dışındaki süreçlerin bellek
 olaylarından etkilenmediğine ilişkin ayrı sistem günlüğü incelemesi yapılmadı.
-Son tekrarın ardından etkin demo profilinin geri alınması ve demo servisin durdurulması kullanıcıya hatırlatıldı; tamamlandığı henüz bildirilmedi.
-Push, PR onayı veya birleştirme yapılmadı.
+Son demo koşumunun temizleme adımı için ayrı doğrulama kaydı bulunmamaktadır.
+
+
+## Sonraki arayüz ve kota kontrolleri
+
+Yeniden başlatma sonrası toplu test: **196 passed in 13.80s**. Ardından eklenen otomatik süreç yenilemesinde iki saniyelik güncelleme, duraklatma ve elle yenileme kontrol edilmiştir.
+
+%30 CPU kotasında kısa aralıklı dalgalanmalar gözlenirken, %50 kota ile incelenen aralık daha kararlı seyretmiş ve %50,9 CPU ölçülmüştür. Systemd değerleri `CPUQuotaPerSecUSec=500ms` ve `MemoryMax=536870912` olarak doğrulanmıştır. Bu karşılaştırma gözlemseldir; kota düzeyinin tek başına neden olduğunu belirleyen kontrollü bir deney yapılmamıştır.

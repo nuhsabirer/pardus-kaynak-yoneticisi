@@ -119,24 +119,44 @@ class MainWindow(DevWindow):
         store = Gtk.ListStore(int, str, str, str, str)
         status = Gtk.Label(label="Süreçler ölçülüyor…", xalign=0)
         content.pack_start(status, False, False, 0)
-        refresh = Gtk.Button(label="Yenile")
-        content.pack_start(refresh, False, False, 0)
+        controls = Gtk.Box(spacing=12)
+        refresh = Gtk.Button(label="Şimdi yenile")
+        automatic = Gtk.CheckButton(label="Otomatik yenile (2 sn)")
+        automatic.set_active(True)
+        controls.pack_start(refresh, False, False, 0)
+        controls.pack_start(automatic, False, False, 0)
+        content.pack_start(controls, False, False, 0)
         closed = False
         busy = False
+        timer = None
 
         def on_close(*_args):
-            nonlocal closed
+            nonlocal closed, timer
             closed = True
+            if timer is not None:
+                GLib.source_remove(timer)
+                timer = None
 
         def fill(rows):
             nonlocal busy
             busy = False
             if not closed:
-                store.clear()
-                for row in rows:
+                # Existing rows keep their TreeIter, selection and scroll position.
+                incoming = {row[0]: row for row in rows}
+                iterator = store.get_iter_first()
+                while iterator is not None:
+                    pid = store.get_value(iterator, 0)
+                    row = incoming.pop(pid, None)
+                    if row is None:
+                        if not store.remove(iterator):
+                            break
+                    else:
+                        store.set(iterator, list(range(5)), row)
+                        iterator = store.iter_next(iterator)
+                for row in incoming.values():
                     store.append(row)
                 stamp = time.strftime("%H:%M:%S")
-                status.set_text(f"{len(rows)} süreç · Ölçüm: {stamp} · Anlık görüntü; yenilemek için Yenile")
+                status.set_text(f"{len(rows)} süreç · Ölçüm: {stamp}")
                 refresh.set_sensitive(True)
 
         def show_error(error):
@@ -155,7 +175,15 @@ class MainWindow(DevWindow):
             status.set_text("Ölçüm alınıyor; görünen satırlar önceki ölçümdür…")
             systemd_backend.run_async(_collect_processes, on_done=fill, on_error=show_error)
 
+        def tick():
+            if closed:
+                return False
+            if automatic.get_active():
+                reload()
+            return True
+
         refresh.connect("clicked", reload)
+        automatic.connect("toggled", lambda button: reload() if button.get_active() else None)
 
         dialog.connect("destroy", on_close)
         filtered = store.filter_new()
@@ -184,6 +212,7 @@ class MainWindow(DevWindow):
         content.pack_start(scroll, True, True, 0)
         dialog.show_all()
         reload()
+        timer = GLib.timeout_add_seconds(2, tick)
 
 
 def _collect_processes():
