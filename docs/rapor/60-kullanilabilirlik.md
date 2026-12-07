@@ -62,4 +62,4 @@ sorun. Bunlardan B1, izleme diliminin tamamlanmasına bağlı. B2 için gelecekt
 zaten var.
 
 
-**6 Aralık izleme güncellemesi:** Yukarıdaki değerlendirme izleme birleşiminden önceki arayüze aittir. B1'in canlı kullanım/etki gösterimi kısmı KTT tarafından CPU/RAM grafikleri ve olay paneliyle karşılandı; birim listesinde bütün sınırlı birimleri işaretleme kısmı hâlâ açık. Süreç ölçümünde anlık görüntü etiketi/Yenile ve sütun düzeni eklendi; bu son görünümün Pardus kontrolü bekleniyor. Bu not yeni katılımcı çalışması veya yeniden yapılmış sezgisel değerlendirme değildir.
+**6 Aralık izleme güncellemesi:** Yukarıdaki değerlendirme izleme birleşiminden önceki arayüze aittir. B1'in canlı kullanım/etki gösterimi kısmı KTT tarafından CPU/RAM grafikleri ve olay paneliyle karşılandı; birim listesinde bütün sınırlı birimleri işaretleme kısmı hâlâ açık. Süreç ölçümüne ölçüm zamanı, iki saniyelik otomatik yenileme, duraklatma ve elle yenileme eklendi; CPU/RSS sütunları öne alındı. Sütun görünürlüğü ve yenileme davranışları Pardus GNOME üzerinde doğrulandı. Bu not yeni katılımcı çalışması veya yeniden yapılmış sezgisel değerlendirme değildir.

@@ -49,7 +49,7 @@ Sonradan üretilen grafikler yeni deney değildir; bu CSV'lerin görselleştiril
 | Son arayüz/kayıt kodunun birim testleri | 165 geçti, 1,71 s (Windows) | Yenile, zaman ekseni ve artımlı kayıt sonrası |
 
 Bu sayılar birbirine eklenmez; farklı zamanlardaki sürüm doğrulamalarını ifade eder.
-Güncel kaynak sürümünün tam Pardus koşumu beklemektedir.
+Sonraki Pardus test koşumu ve arayüz kontrolleri Bölüm 7’de sürüm kapsamıyla verilmiştir.
 
 ## 4. Bellek sınırı ve takas deneyi
 
