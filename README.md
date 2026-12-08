@@ -1,7 +1,6 @@
 # Pardus Kaynak Yöneticisi
 
 cgroup v2 ve systemd tabanlı, grafik arayüzlü uygulama ve servis kaynak sınırlandırma aracı.
-BİL 461 İşletim Sistemleri dönem projesi.
 
 Uygulamalara ve systemd servislerine **CPU** ve **bellek** sınırı koyar:
 
